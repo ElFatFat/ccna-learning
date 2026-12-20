@@ -177,7 +177,7 @@
   single({ id: "IP-028", domain: "20:3", obj: ["20:3.3"], difficulty: 3, format: "troubleshooting",
     exhibit: "R1# show ipv6 ospf\n%OSPFv3: Router process 1 has no router-id configured.\n\nR1 interfaces have only IPv6 addresses; no IPv4 address is configured anywhere on the router.",
     q: "An OSPFv3 process on a router with only IPv6 addresses refuses to start. What is the fix?",
-    options: ["Enable 'ipv6 unicast-routing' on each interface", "Configure a 32-bit router ID manually with the router-id command", "Use OSPFv2 network statements with IPv6 prefixes", "Configure area 0 as a stub area"], answer: [1],
+    options: ["Enable 'ipv6 unicast-routing' separately on each interface", "Configure a 32-bit router ID manually with the router-id command", "Use OSPFv2 network statements that list the IPv6 prefixes", "Configure area 0 as a stub area on the router"], answer: [1],
     why: ["'ipv6 unicast-routing' is a global command and is not the cause of this message.", "OSPFv3 still uses a 32-bit router ID in IPv4 format, which must be configured manually when no IPv4 address exists.", "OSPFv2 network statements cannot carry IPv6 prefixes.", "Area type is unrelated to the process starting."],
     explanation: "OSPFv3 enables the protocol per interface (ipv6 ospf <pid> area <id>) but retains the 32-bit router ID format. Without an IPv4 address on any interface it must be set explicitly.", related: ["n:ospf"] });
 

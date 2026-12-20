@@ -104,7 +104,7 @@
   single({ id: "IP-040", domain: "11:3", obj: ["11:3.4", "20:3.3"], difficulty: 3, format: "output",
     exhibit: "R3# show ip ospf neighbor\nNeighbor ID  Pri  State         Dead Time  Address     Interface\n1.1.1.1        1   FULL/DR       00:00:33   10.0.0.1    Gi0/0\n2.2.2.2        1   FULL/BDR      00:00:36   10.0.0.2    Gi0/0\n4.4.4.4        1   2WAY/DROTHER  00:00:39   10.0.0.4    Gi0/0",
     q: "All four routers share one Ethernet segment. Is the 2WAY state with neighbor 4.4.4.4 a problem?",
-    options: ["No, routers that are neither DR nor BDR stay in 2WAY with each other", "Yes, the hello and dead timers must be mismatched", "Yes, the MTU on Gi0/0 differs and needs to be fixed", "No, 2WAY means the neighbors are exchanging LSAs"], answer: [0],
+    options: ["No, routers that are neither DR nor BDR stay in 2WAY with each other", "Yes, the hello and dead timers must be mismatched between the routers", "Yes, the MTU on Gi0/0 differs from the neighbor and must be fixed", "No, 2WAY means that the neighbors are already exchanging LSAs"], answer: [0],
     why: ["On broadcast networks only the DR and BDR form full adjacencies with the other routers, so DROTHER routers remain at 2WAY with each other. This is normal.", "A timer mismatch prevents any adjacency; the neighbor would not be listed at all.", "An MTU mismatch typically sticks in EXSTART/EXCHANGE, not 2WAY.", "LSA exchange takes place in the Exchange/Loading states leading to FULL."],
     explanation: "To limit adjacency counts, OSPF elects a DR and BDR per segment. Other routers (DROTHER) stay in 2WAY with each other and go FULL only with the DR and BDR.", related: ["g:OSPF"] });
 
@@ -146,13 +146,13 @@
   single({ id: "SVC-025", domain: "11:4", obj: ["11:4.6", "20:1.7"], difficulty: 3, format: "troubleshooting",
     exhibit: "R1# show running-config\ninterface GigabitEthernet0/0.20\n encapsulation dot1Q 20\n ip address 192.168.20.1 255.255.255.0\n!\ninterface GigabitEthernet0/1\n ip address 10.0.0.1 255.255.255.252\n ip helper-address 10.0.0.2\n\nDHCP server: 10.0.0.2   Clients are in VLAN 20 and show 169.254.x.x",
     q: "Clients in VLAN 20 cannot obtain addresses from the remote DHCP server. What is wrong with the relay configuration?",
-    options: ["The server-facing interface must carry the ip helper-address 192.168.20.1", "The helper-address is on the interface towards the server instead of the client-facing interface", "The subinterface needs 'ip dhcp excluded-address' for the router address", "DHCP relay requires 'ip dhcp snooping' on the subinterface"], answer: [1],
+    options: ["The server-facing interface must carry the command ip helper-address 192.168.20.1", "The helper-address is on the interface towards the server instead of the client-facing interface", "The subinterface needs the 'ip dhcp excluded-address' command for the router address", "DHCP relay requires 'ip dhcp snooping' to be enabled on the subinterface"], answer: [1],
     why: ["The helper-address always points to the DHCP server, not to the router's own client-side address.", "Relay works on the interface that receives the client broadcast: Gi0/0.20. The command must be moved there.", "Exclusions affect the local pool, not relay behaviour, and R1 is not the server.", "Snooping is a switch security feature and is not required for relay."],
     explanation: "'ip helper-address <server>' belongs on the Layer 3 interface facing the clients. The router converts the broadcast DHCPDISCOVER into a unicast to the server and includes the giaddr so the server selects the correct pool.", related: ["g:DHCP"] });
 
   single({ id: "SVC-026", domain: "11:4", obj: ["11:4.7"], difficulty: 2, format: "scenario",
     q: "Voice calls over a congested WAN link suffer jitter because large file transfers fill the output queue. Which queuing method guarantees voice packets are always serviced first, with a bandwidth cap?",
-    options: ["FIFO on the physical interface", "Low Latency Queuing, a strict-priority queue within CBWFQ", "Tail drop on the output queue", "Policing all traffic to the same rate"], answer: [1],
+    options: ["First-in first-out queuing on the physical interface with no traffic classes", "Low Latency Queuing, a strict-priority queue within CBWFQ", "Tail drop of arriving packets once the output queue has filled completely", "Policing every class of traffic to one common rate with excess discarded"], answer: [1],
     why: ["FIFO treats all packets equally, so voice waits behind bulk data.", "LLQ adds a strict-priority queue to CBWFQ. Voice is dequeued first, and the priority class is policed so it cannot starve other classes.", "Tail drop is what happens when a queue is full; it does not prioritise anything.", "Policing drops excess traffic of every class and does not give voice priority."],
     explanation: "Classify and mark voice (DSCP EF), then place it in the LLQ priority class. Other classes receive bandwidth shares through CBWFQ.", related: ["g:QoS"] });
 
@@ -237,7 +237,7 @@
 
   single({ id: "AUTO-025", domain: "11:6", obj: ["11:6.5"], difficulty: 2, format: "troubleshooting",
     q: "A script that was working yesterday now gets HTTP 401 from a REST API on every GET request to the correct URL. Which action is most likely to fix it?",
-    options: ["Change the verb to POST", "Obtain a new access token and send it again in the Authorization header", "Convert the request body from JSON to XML", "Wait, since 401 means the server is overloaded"], answer: [1],
+    options: ["Change the HTTP verb from GET to POST and keep the same headers", "Obtain a new access token and send it again in the Authorization header", "Convert the request body from JSON to XML and resend the same call", "Wait a few minutes, since 401 means the server is temporarily overloaded"], answer: [1],
     why: ["The verb is correct for reading data, and POST would create resources.", "401 means the request lacks valid credentials, commonly an expired or missing token. Authenticating again resolves it.", "A GET has no body, and the encoding is not the cause.", "Overload is signalled by 5xx codes such as 503."],
     explanation: "HTTP status classes: 2xx success, 3xx redirect, 4xx client error (401 unauthenticated, 403 forbidden, 404 not found), 5xx server error.", related: ["g:REST"] });
 
@@ -255,7 +255,7 @@
 
   single({ id: "AUTO-028", domain: "11:6", obj: ["11:6.2", "11:6.3"], difficulty: 2, format: "scenario",
     q: "A company must apply a new QoS and segmentation policy consistently to 400 access switches. Which statement describes why a controller-based network suits this better than a traditional one?",
-    options: ["Each switch decides its own policy independently using its local control plane", "The policy is defined once on the controller, which pushes it to all devices through southbound interfaces", "The controller replaces the data plane and forwards all packets itself", "Administrators must connect to each switch's CLI one at a time"], answer: [1],
+    options: ["Each switch decides its own policy independently by using only its local control plane", "The policy is defined once on the controller, which pushes it to all devices through southbound interfaces", "The controller replaces the data plane of every switch and forwards all of the packets itself", "Administrators must connect to the CLI of each switch one at a time to apply the policy"], answer: [1],
     why: ["That is how traditional distributed management works, requiring per-device configuration.", "Intent is set centrally and the controller programs devices southbound (NETCONF, RESTCONF, CLI), while operators use its northbound API or GUI.", "Devices still forward traffic in their own data plane. The controller handles control and management.", "Per-device CLI is the traditional method that controllers aim to remove."],
     explanation: "Controller-based networking centralizes management and policy, giving visibility and consistency. Northbound APIs expose services to applications, and southbound APIs talk to devices.", related: ["n:automation-apis"] });
 })();

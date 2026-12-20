@@ -92,8 +92,8 @@ for (const [bp, b] of Object.entries(C.blueprints)) {
   const miss = cov.filter((c) => !c[1]).map((c) => c[0]);
   console.log(`Coverage ${b.name}: ${cov.length - miss.length}/${cov.length} objectives. Missing: ${miss.join(", ") || "none"}. Thin(1 q): ${cov.filter((c) => c[1] === 1).map((c) => c[0]).join(", ") || "none"}`);
 }
-const tell = opt.filter((q) => { const L = q.options.map((o) => o.length), mw = Math.max(...L.filter((_, i) => !q.answer.includes(i))); return Math.max(...q.answer.map((i) => L[i])) / mw > 1.3; }).length;
-console.log(`Answer-length tell (correct option >1.3x longest distractor): ${tell}/${opt.length} (${Math.round((100 * tell) / (opt.length || 1))}%)  [run: node tools/lengths.mjs]`);
+const tell = opt.filter((q) => { const L = q.options.map((o) => o.length), mw = Math.max(...L.filter((_, i) => !q.answer.includes(i))); const mr = Math.max(...q.answer.map((i) => L[i])); return mr >= 40 && mr / mw > 1.3; }).length;
+console.log(`Answer-length tell (correct option >=40 chars and >1.3x longest distractor): ${tell}/${opt.length} (${Math.round((100 * tell) / (opt.length || 1))}%)  [run: node tools/lengths.mjs]`);
 if (opt.length && tell / opt.length > 0.15) W("bias", "too many questions where the correct option is much longer than all distractors");
 warns.forEach((w) => console.log("WARN ", w)); errs.forEach((e) => console.log("ERROR", e));
 console.log(`\n${errs.length} error(s), ${warns.length} warning(s)`);

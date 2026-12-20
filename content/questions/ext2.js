@@ -7,7 +7,7 @@
 
   /* 1.1 Network components */
   S("NF-042", ["11:1.1"], 1, "concept", "Which capability distinguishes a multilayer (Layer 3) switch from a Layer 2 switch?",
-    ["It routes between VLANs using switched virtual interfaces and a routing table", "It can learn MAC addresses from incoming frames", "It supports 802.1Q trunking on its ports", "It forwards broadcast frames to every port in a VLAN"], [0],
+    ["It routes between VLANs using switched virtual interfaces and a routing table", "It learns MAC addresses from the source of incoming frames and builds a table", "It supports 802.1Q trunking on its ports so VLANs can cross switches", "It floods broadcast frames to every port of the VLAN except the ingress port"], [0],
     ["A Layer 3 switch performs IP routing in hardware, typically through SVIs.", "Every switch learns MAC addresses.", "Layer 2 switches also support trunks.", "Flooding broadcasts is normal Layer 2 behavior."],
     "A multilayer switch combines switching with routing: it can host SVIs and route between VLANs at wire speed, removing the need for an external router on a stick.");
   S("NF-043", ["11:1.1"], 2, "concept", "A security device sits inline in the traffic path, matches packets against attack signatures and can drop them before they reach the server. What is it?",
@@ -15,7 +15,7 @@
     ["An IDS on a mirror port only alerts; it cannot block live traffic.", "A WLC manages access points.", "Port security limits MAC addresses, not attack signatures.", "An IPS operates inline and can block malicious packets."],
     "IDS is passive and out-of-band; IPS is active and inline. Next-generation firewalls usually embed IPS functions together with application awareness.");
   S("NF-044", ["11:1.1"], 1, "concept", "In a controller-based wireless design, which device centrally manages AP configuration, RF settings and client roaming?",
-    ["The core router", "The DHCP server", "The wireless LAN controller (WLC)", "The distribution switch"], [2],
+    ["The core router that forwards packets between the buildings", "The DHCP server that leases addresses to wireless clients", "The wireless LAN controller (WLC)", "The distribution switch that aggregates the access layer uplinks"], [2],
     ["A router forwards packets; it does not manage radio settings.", "DHCP leases addresses only.", "The WLC controls lightweight APs over CAPWAP tunnels.", "A switch only provides connectivity to the APs."],
     "Lightweight APs depend on a WLC for configuration, policy and mobility. The WLC can be a physical appliance, a virtual machine or embedded in a switch.");
   S("NF-045", ["11:1.1", "11:2.6"], 2, "scenario", "A company with 300 access points wants one place to apply WLAN, security and RF changes. Which AP architecture fits best?",
@@ -31,7 +31,7 @@
     ["Each switch port is its own collision domain, so there is not just one.", "VLANs or routers split broadcast domains; here there is only one VLAN.", "A hub would give one collision domain, a switch does not.", "Every active port is a collision domain (12), and all ports share one VLAN, so there is one broadcast domain."],
     "Switches microsegment collision domains per port. Broadcast domains are split by VLANs or routers, so a single VLAN stays one broadcast domain regardless of the number of ports.");
   S("NF-048", ["11:1.1"], 2, "concept", "What does a next-generation firewall (NGFW) provide that a traditional stateful firewall usually does not?",
-    ["Application-level visibility and control, such as blocking one function within a web app", "Tracking TCP connection state", "Filtering by source and destination IP address", "Stateless packet filtering at line rate"], [0],
+    ["Application-level visibility and control, such as blocking one function within a web app", "Tracking TCP connection state to allow only return traffic of permitted sessions", "Filtering packets by source and destination IP address and port number", "Stateless packet filtering at line rate using simple access lists"], [0],
     ["NGFWs identify applications and users and can integrate IPS and URL filtering.", "Stateful inspection is already offered by traditional firewalls.", "Address filtering is basic to every firewall.", "Stateless filtering is what ACLs do."],
     "NGFWs add application awareness, user identity, IPS, malware protection and TLS inspection on top of stateful filtering.");
 
@@ -45,7 +45,7 @@
     ["The access layer connects end devices.", "The core provides fast transport and avoids policy processing.", "The distribution layer aggregates access closets and enforces policy and summarization.", "Edge is not one of the three hierarchical layers."],
     "Access connects endpoints, distribution aggregates and enforces policy (and often routes between VLANs), and core provides high-speed backbone connectivity.");
   M("NF-051", ["11:1.2"], 2, "concept", "Which TWO statements about a spine-leaf topology are correct?",
-    ["Every leaf switch connects to every spine switch", "Servers connect directly to the spine switches", "Leaf switches are normally linked to each other in a full mesh", "Traffic between hosts on different leaves crosses a spine, giving predictable latency", "Adding capacity requires replacing the core switches"], [0, 3],
+    ["Every leaf switch connects to every spine switch", "Servers connect directly to the spine switches in the fabric", "Leaf switches are normally linked to each other in a full mesh of cables", "Traffic between hosts on different leaves crosses a spine, giving predictable latency", "Adding capacity always requires replacing the existing core switches"], [0, 3],
     ["This full leaf-to-spine mesh is the defining feature.", "Hosts attach to leaf switches, not spines.", "Leaves do not need links among themselves.", "East-west traffic takes the same path length: leaf, spine, leaf.", "Capacity is scaled by adding spines or leaves."],
     "Spine-leaf is common in data centers. It provides consistent east-west latency and scales horizontally. It is a complementary topic and not a core campus requirement.");
   S("NF-052", ["11:1.2"], 3, "scenario", "A company wants to connect 6 sites over a WAN so that every site has a direct link to every other site. How many point-to-point links does a full mesh require?",
@@ -53,7 +53,7 @@
     ["That is the number of sites, not the links.", "That would be a ring-like count of 2n.", "That is n x (n-1) counted in both directions.", "A full mesh needs n(n-1)/2 = 6 x 5 / 2 = 15 links."],
     "Full mesh gives redundancy and direct paths but grows quickly in cost. Hub-and-spoke needs only n-1 links but concentrates traffic at the hub.");
   S("NF-053", ["11:1.2"], 1, "concept", "Which description best fits a typical SOHO network?",
-    ["A spine-leaf fabric with redundant spines", "A single integrated device providing routing, switching, wireless and NAT toward the ISP", "A three-tier campus with dedicated core routers", "A full-mesh MPLS WAN between data centers"], [1],
+    ["A spine-leaf fabric with redundant spines and leaf switches in a data center", "A single integrated device providing routing, switching, wireless and NAT toward the ISP", "A three-tier campus design with dedicated core and distribution routers", "A full-mesh MPLS WAN that joins several large data centers together"], [1],
     ["That is a data center design.", "SOHO networks usually use one small multifunction router with a single ISP uplink.", "That is a large campus design.", "That is a large enterprise WAN design."],
     "SOHO sites are small and cost-sensitive: a single integrated router/switch/AP with NAT and DHCP is typical.");
   S("NF-054", ["11:1.2"], 2, "concept", "Which characteristic is associated with public cloud services?",
@@ -98,11 +98,11 @@
     "On a full-duplex link no collisions should occur. Late collisions, runts and CRC errors point to a duplex mismatch; make both ends auto or identical.",
     { exhibit: "SW1# show interfaces gi0/3\n  Half-duplex, 100Mb/s\n  12 late collision, 340 runts, 211 CRC" });
   S("NF-063", ["11:1.4"], 2, "output", "What does the status 'GigabitEthernet0/1 is down, line protocol is down' normally point to?",
-    ["A problem at the physical layer such as a cable or a shut down far end", "A VLAN missing from the VLAN database", "An incorrect default gateway on the host", "A native VLAN mismatch"], [0],
+    ["A problem at the physical layer such as a cable or a shut down far end", "A VLAN that is missing from the VLAN database on the switch", "An incorrect default gateway configured on the connected host", "A native VLAN mismatch between the two ends of a trunk link"], [0],
     ["down/down indicates no physical link was detected.", "A missing VLAN shows as inactive port status, not down/down.", "The host's gateway is irrelevant to link state.", "A native VLAN mismatch does not bring a link down."],
     "Interpret the pair: down/down = layer 1; up/down = layer 2 issue (encapsulation, keepalive); administratively down = shutdown command; up/up = operational.");
   S("NF-064", ["11:1.4"], 3, "scenario", "SW1 Fa0/1 is hard-coded to 100 Mbps full duplex. SW2 Fa0/1 is set to auto. What is the most likely result?",
-    ["Both ends negotiate 100 full duplex automatically", "SW2 detects 100 Mbps but falls back to half duplex, creating a duplex mismatch", "The link will not come up", "SW1 changes itself to half duplex"], [1],
+    ["Both ends negotiate 100 Mbps full duplex automatically without errors", "SW2 detects 100 Mbps but falls back to half duplex, creating a duplex mismatch", "The link will not come up at all until both sides are changed", "SW1 changes itself to half duplex to match what SW2 reports"], [1],
     ["Auto-negotiation fails when the partner does not advertise.", "With no negotiation from the fixed side, the auto side senses the speed but defaults to half duplex.", "The link usually comes up, but with errors.", "A hard-coded port does not change by itself."],
     "Hard-coding one side and leaving the other on auto produces a classic duplex mismatch. Configure both sides the same way.");
   S("NF-065", ["11:1.4"], 2, "output", "Which interface counter increments when frames shorter than the 64-byte Ethernet minimum are received?",
@@ -110,7 +110,7 @@
     ["Giants are frames above the maximum size.", "Runts are frames below 64 bytes, often caused by collisions.", "CRC counts frames failing the frame check sequence.", "Overruns count frames the interface could not buffer."],
     "Runts and late collisions point to duplex problems or faulty cabling. Giants may indicate misconfigured MTU or jumbo frames.");
   S("NF-066", ["11:1.4", "20:1.1"], 2, "troubleshooting", "A newly installed fiber link shows link light off on both switches. Each transceiver reports normal Tx power. What should the technician check first?",
-    ["The VLAN configuration on the trunk", "Whether the transmit and receive strands are crossed or swapped", "The OSPF cost on both interfaces", "The STP root bridge"], [1],
+    ["The VLAN configuration and allowed list on the trunk", "Whether the transmit and receive strands are crossed or swapped", "The OSPF cost configured on both of the interfaces", "The STP root bridge and the priority of each switch"], [1],
     ["VLANs are irrelevant until the link is up.", "Fiber needs Tx on one end connected to Rx on the other; polarity errors keep the link down.", "OSPF cannot run without a link.", "STP cannot influence the physical link light."],
     "For fiber issues: check polarity (Tx to Rx), connector cleanliness, matching optics and fiber type, and signal levels with 'show interfaces transceiver'.");
   S("NF-067", ["11:1.4"], 1, "output", "An interface shows 'GigabitEthernet0/5 is administratively down'. Which command fixes this?",
@@ -135,7 +135,7 @@
     right: ["Connectionless service with an 8-byte header", "Reliable, connection-oriented byte stream", "How much unacknowledged data the sender may transmit", "Lets the receiver order bytes and detect missing segments", "Translates names to addresses"], answer: [0, 1, 2, 3],
     explanation: "TCP provides reliability through sequence numbers, acknowledgements and windowing; UDP is a minimal, connectionless datagram service." });
   S("NF-072", ["11:1.5"], 2, "scenario", "A TCP receiver advertises a window size of 0. What should the sender do?",
-    ["Retransmit all data immediately", "Stop sending data until the window opens again", "Switch the session to UDP", "Reset the connection"], [1],
+    ["Retransmit all of the outstanding data immediately at full speed", "Stop sending data until the window opens again", "Switch the session to UDP so no window is needed any more", "Reset the connection and open a new session from the start"], [1],
     ["Retransmitting would not help; the receiver has no buffer space.", "A zero window tells the sender to pause until the receiver advertises more space.", "TCP cannot change into UDP.", "The connection stays valid."],
     "Flow control keeps a fast sender from overwhelming a slow receiver. The window size field in each ACK tells the sender how many bytes may be outstanding.");
   S("NF-073", ["11:1.5"], 2, "concept", "Which TCP flag is used to close a connection gracefully?",
@@ -167,7 +167,7 @@
     "A default gateway must be in the same subnet as the host. Fix the gateway or the host's address.",
     { exhibit: "C:\\> ipconfig /all\n   IPv4 Address. . . . : 192.168.4.20\n   Subnet Mask . . . . : 255.255.255.0\n   Default Gateway . . : 192.168.5.1\n   DNS Servers . . . . : 192.168.4.2" });
   S("NF-079", ["11:1.10", "20:1.6"], 1, "troubleshooting", "A user can ping 8.8.8.8 but not www.example.com. What should be investigated?",
-    ["The default gateway", "DNS settings or server reachability", "The subnet mask", "The switch port speed"], [1],
+    ["The default gateway address configured on the PC", "DNS settings or server reachability", "The subnet mask configured on the PC interface", "The speed and duplex setting of the switch port"], [1],
     ["Pinging an external IP shows the gateway works.", "Name failures with working IP connectivity point to DNS.", "The mask is clearly good since off-subnet traffic works.", "Speed would not selectively break names."],
     "Separate IP connectivity from name resolution: test by IP first, then by name. Use nslookup or dig to examine the DNS server.");
   fill({ id: "NF-080", domain: D, obj: ["11:1.10", "20:1.6"], difficulty: 1, format: "config", prompt: "$",
@@ -192,7 +192,7 @@
     ["PSK shares one key among everyone.", "Open networks have no encryption.", "Enterprise mode authenticates individual users against a RADIUS server.", "WEP is broken."],
     "WPA2/WPA3-Enterprise uses 802.1X/EAP with a RADIUS server, providing per-user authentication and unique encryption keys.");
   S("NF-085", ["11:1.11", "20:1.5"], 2, "troubleshooting", "Users in a break room lose their 2.4 GHz connections for a few minutes around noon every day. Which cause is most likely?",
-    ["Microwave ovens interfering in the 2.4 GHz band", "An STP root change", "A DHCP pool exhaustion", "An expired IOS license"], [0],
+    ["Microwave ovens interfering in the 2.4 GHz band", "An STP root change that occurs at the same time every day", "A DHCP pool exhaustion that clears itself after a few minutes", "An expired IOS license on the wireless controller"], [0],
     ["Microwaves emit noise near 2.45 GHz and disturb Wi-Fi.", "STP would affect the whole wired network.", "Pool exhaustion would persist, not occur at set times.", "Licensing is unrelated."],
     "Interference sources in 2.4 GHz include microwave ovens, Bluetooth and cordless phones. Moving clients to 5 GHz is the usual remedy.");
   S("NF-086", ["11:1.11"], 1, "concept", "Which received signal strength is the strongest?",
@@ -200,7 +200,7 @@
     ["-85 dBm is weak.", "-70 dBm is fair.", "Values closer to zero are stronger: -65 dBm is the best of these.", "-90 dBm is near the noise floor."],
     "dBm is logarithmic. Around -67 dBm or better is the common target for voice and video; below -80 dBm connections become unreliable.");
   S("NF-087", ["11:1.11", "20:1.5"], 3, "concept", "Two neighboring APs are configured on the same channel. What problem may result?",
-    ["The APs will not boot", "Co-channel contention that reduces throughput for clients of both APs", "Clients lose their IP address", "The WLC cannot manage either AP"], [1],
+    ["The access points will not boot until one channel is changed", "Co-channel contention that reduces throughput for clients of both APs", "Clients lose their IP address and must be rebooted", "The WLC can no longer manage either of the two APs"], [1],
     ["Channel choice does not stop an AP from booting.", "APs and clients on one channel share airtime and wait for each other.", "Addressing is independent of channels.", "The WLC reaches APs over the wired network."],
     "Co-channel interference is shared airtime. Good designs reuse channels only at a distance and adjust power levels.");
 
@@ -218,7 +218,7 @@
     ["A vSwitch forwards frames between its virtual ports locally.", "Local traffic does not need to leave the host.", "Same-VLAN traffic is switched, not routed.", "Consoles are not used for data."],
     "Virtual switches inside the hypervisor provide Layer 2 forwarding between VMs and uplinks to the physical network.");
   S("NF-091", ["11:1.12"], 3, "config", "After you assign an existing interface that already has an IP address to a VRF with 'ip vrf forwarding RED', what happens?",
-    ["Nothing changes", "The interface IP address is removed and must be configured again", "The interface is shut down permanently", "All routes are copied to the global table"], [1],
+    ["Nothing changes, and the address stays on the interface", "The interface IP address is removed and must be configured again", "The interface is shut down permanently by the router", "All routes of the VRF are copied to the global routing table"], [1],
     ["The address is affected.", "IOS removes the address when the VRF changes and warns that it was removed.", "The interface stays administratively enabled.", "VRFs keep routing tables separate."],
     "Assign the VRF first, then configure the IP address. Verify with 'show ip vrf' and 'show ip route vrf RED'.");
   S("NF-092", ["11:1.12", "20:1.2"], 1, "concept", "Which of these is typically a Type 2 (hosted) hypervisor?",
@@ -235,7 +235,7 @@
     q: "What is the default MAC address aging time on a Cisco switch, in seconds?", answer: ["300"],
     explanation: "Dynamic MAC entries age out after 300 seconds (5 minutes) of inactivity by default. 'mac address-table aging-time' changes it." });
   S("NF-095", ["11:1.13"], 2, "concept", "A switch receives a frame whose destination MAC address is FFFF.FFFF.FFFF. What does it do?",
-    ["Drops it as invalid", "Floods it out all ports in the VLAN except the ingress port", "Sends it only to the router", "Learns the destination address"], [1],
+    ["Drops it as an invalid frame because the address is not unicast", "Floods it out all ports in the VLAN except the ingress port", "Sends it only to the router port of the VLAN", "Learns the destination address and sends the frame to one port"], [1],
     ["Broadcasts are valid frames.", "Broadcast frames are flooded within the VLAN.", "Only Layer 3 devices forward between VLANs.", "A broadcast is never a source address."],
     "Broadcasts and unknown unicasts are flooded; known unicasts go to a single port; multicasts are flooded unless IGMP snooping limits them.");
   S("NF-096", ["11:1.13", "11:2.5"], 3, "troubleshooting", "The MAC table shows the same MAC address alternating between Gi0/1 and Gi0/2 every few seconds, and CPU use is high. What does this indicate?",
@@ -247,7 +247,7 @@
     ["Cut-through forwards after reading the destination address.", "Store-and-forward checks the CRC before forwarding and drops bad frames.", "Fragment-free reads the first 64 bytes.", "Flooding is a forwarding action, not a method."],
     "Store-and-forward adds latency but avoids propagating errors; cut-through is faster but may forward corrupted frames.");
   S("NF-098", ["11:1.13", "11:5.7"], 3, "scenario", "An attacker floods a switch with frames using thousands of random source MAC addresses. What is the likely effect on the switch?",
-    ["The switch reboots", "The MAC table fills and unknown traffic floods like a hub", "All VLANs are deleted", "STP converges faster"], [1],
+    ["The switch reboots because the table cannot hold more entries", "The MAC table fills and unknown traffic floods like a hub", "All VLANs are deleted from the VLAN database", "STP converges faster because the topology is simpler"], [1],
     ["Flooding the table does not reboot it.", "A full CAM table forces the switch to flood unknown unicasts, exposing traffic.", "VLAN databases remain.", "STP is unaffected."],
     "This is a MAC flooding (CAM overflow) attack. Port security with a MAC limit on access ports mitigates it.");
 })();

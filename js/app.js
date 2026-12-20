@@ -65,6 +65,7 @@
       <label>Question type <select id="f-type"><option value="">All</option>${Object.entries(U.typeName).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
       <label>Format <select id="f-fmt"><option value="">All</option>${Object.entries(U.formatName).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
       <label>Focus <select id="f-focus"><option value="">Everything</option><option value="wrong">Previously incorrect only</option><option value="new">Unseen only</option></select></label>` : ""}
+      ${isExam ? "" : `<label>Question source <select id="f-src"><option value="">All questions</option><option value="hand">Concepts and scenarios only</option><option value="gen">Calculation drills only (subnetting, wildcards, IPv6, routing maths)</option></select></label>`}
       ${mode === "learn" ? `<label>Objective <select id="f-obj"><option value="">All objectives</option>${B.data(bp).objectives.map((o) => `<option value="${bp}:${o[0]}">${o[0]} ${esc(o[1].slice(0, 70))}</option>`).join("")}</select></label>` : ""}
       <label>${isExam ? "Number of questions" : "Questions per session"} <select id="f-n">${(isExam ? [25, 50, 100] : [10, 20, 40, 999]).map((n) => `<option value="${n}" ${n === (isExam ? 50 : 20) ? "selected" : ""}>${n === 999 ? "All" : n}</option>`).join("")}</select></label>
       ${isExam ? `<div class="hint">Time limit: 72 seconds per question (the real exam allows 120 minutes). Domain mix follows the official weightings.</div>` : ""}
@@ -79,6 +80,7 @@
       if (v("#f-diff")) p = p.filter((q) => q.difficulty === +v("#f-diff"));
       if (v("#f-type")) p = p.filter((q) => q.type === v("#f-type"));
       if (v("#f-fmt")) p = p.filter((q) => q.format === v("#f-fmt"));
+      if (v("#f-src")) p = p.filter((q) => ((q.tags || []).includes("gen") ? "gen" : "hand") === v("#f-src"));
       if (v("#f-focus") === "wrong") p = p.filter((q) => stat(q.id).last === 0);
       if (v("#f-focus") === "new") p = p.filter((q) => !stat(q.id).n);
       return p;
@@ -103,7 +105,12 @@
     const doms = B.data(bp).domains;
     doms.forEach((d) => {
       const want = Math.round((n * d.weight) / 100);
-      out.push(...U.shuffle(all.filter((q) => B.domainOf(q, bp) === d.id)).slice(0, want));
+      // generated calculation drills are capped at 25% of a domain's exam share so they cannot swamp conceptual items
+      const dq = all.filter((q) => B.domainOf(q, bp) === d.id), isGen = (q) => (q.tags || []).includes("gen");
+      const g = U.shuffle(dq.filter(isGen)), h = U.shuffle(dq.filter((q) => !isGen(q))), gMax = Math.min(g.length, Math.floor(want * 0.25));
+      const pickd = [...g.slice(0, gMax), ...h.slice(0, want - gMax)];
+      if (pickd.length < want) pickd.push(...g.slice(gMax, gMax + want - pickd.length));
+      out.push(...pickd);
     });
     if (out.length < n) { const have = new Set(out.map((q) => q.id)); out.push(...U.shuffle(all.filter((q) => !have.has(q.id))).slice(0, n - out.length)); }
     return U.shuffle(out).slice(0, n);

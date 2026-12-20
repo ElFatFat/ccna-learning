@@ -80,7 +80,7 @@
   single({ id: "AUTO-013", domain: D, obj: ["11:6.5"], difficulty: 2, format: "output",
     exhibit: "GET /api/v1/devices HTTP/1.1\nHost: controller.example.net\n\nHTTP/1.1 401 Unauthorized\n{\"error\":\"missing or invalid token\"}",
     q: "What does this response indicate?",
-    options: ["The server failed internally", "The requested resource does not exist", "The request lacked valid authentication credentials", "The request was successful"], answer: [2],
+    options: ["The server failed internally and could not process the call", "The requested resource does not exist at the given URI", "The request lacked valid authentication credentials", "The request was successful and the data is in the body"], answer: [2],
     why: ["Internal server errors are 5xx codes.", "A missing resource returns 404 Not Found.", "401 means authentication is missing or invalid, here the token.", "Success codes are 2xx, such as 200 OK."],
     explanation: "Status classes: 2xx success, 3xx redirection, 4xx client error (401 unauthorized, 403 forbidden, 404 not found), 5xx server error. REST APIs commonly authenticate with basic authentication, tokens or API keys." });
 
@@ -125,7 +125,7 @@
   single({ id: "AUTO-020", domain: "11:6", obj: ["20:5.5", "11:6.6"], difficulty: 3, format: "output",
     exhibit: "- hosts: switches\n  gather_facts: no\n  tasks:\n    - name: Ensure VLAN 30 exists\n      cisco.ios.ios_vlans:\n        config:\n          - vlan_id: 30\n            name: GUEST\n        state: merged",
     q: "The playbook is run twice in a row against switches that did not have VLAN 30. What is the expected result of the second run?",
-    options: ["VLAN 30 is created a second time, causing an error", "Ansible reports no change for VLAN 30 because the module is idempotent", "All VLANs are deleted before VLAN 30 is added", "The playbook must be edited to run again"], answer: [1],
+    options: ["VLAN 30 is created a second time, which causes an error message", "Ansible reports no change for VLAN 30 because the module is idempotent", "All VLANs are deleted before VLAN 30 is added again", "The playbook must be edited before it can be run again"], answer: [1],
     why: ["The module checks the current state, so no duplicate is created.", "Idempotent modules apply changes only when the actual state differs from the desired state.", "'merged' adds or updates; it does not remove other VLANs.", "Playbooks can be re-run any number of times."],
     explanation: "Idempotency means repeated runs converge on the same state without side effects. The first run reports 'changed' and the second reports 'ok'." });
 

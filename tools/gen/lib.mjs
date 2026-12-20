@@ -33,6 +33,11 @@ export function add(o) {
   if (o.type === "fill") {
     Object.assign(base, { type: "fill", answer: o.answer });
     if (o.prompt) base.prompt = o.prompt;
+  } else if (o.type === "multi") {
+    const all = shuf([...o.correct.map((x) => ({ x, ok: true })), ...o.wrong.slice(0, 3).map((x) => ({ x, ok: false }))]);
+    const texts = new Set(all.map((a) => a.x[0]));
+    if (texts.size !== all.length || o.wrong.length < 3) { counter--; return false; }
+    Object.assign(base, { type: "multi", options: all.map((a) => a.x[0]), answer: all.map((a, i) => (a.ok ? i : -1)).filter((i) => i >= 0), why: all.map((a) => a.x[1]) });
   } else {
     const seenT = new Set([o.correct[0]]); const w = [];
     for (const x of o.wrong) { if (!seenT.has(x[0])) { seenT.add(x[0]); w.push(x); } }

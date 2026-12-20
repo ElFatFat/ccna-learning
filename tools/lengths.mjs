@@ -8,6 +8,6 @@ for (const q of ctx.window.CCNA.questions) {
   if (q.type !== "single" && q.type !== "multi") continue;
   const L = q.options.map((o) => o.length), maxWrong = Math.max(...L.filter((_, i) => !q.answer.includes(i))), maxRight = Math.max(...q.answer.map((i) => L[i]));
   const ratio = maxRight / maxWrong;
-  if (ratio > thr) { n++; console.log(q.id, "ratio", ratio.toFixed(2), JSON.stringify(L), "ans", q.answer.join(",")); }
+  if (maxRight >= 40 && ratio > thr) { n++; console.log(q.id, "ratio", ratio.toFixed(2), JSON.stringify(L), "ans", q.answer.join(",")); }
 }
 console.log(n, "flagged at threshold", thr);

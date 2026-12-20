@@ -79,7 +79,7 @@ export function run() {
     add({ type: "single", domain: D, obj: OBJ, d: 2, fmt: "scenario", tags: ["subnetting", "vlsm"], related: REL,
       q: `A new VLAN must support ${fmt(N)} hosts. Which is the longest prefix length (smallest subnet) that still provides enough usable addresses?`,
       correct: [`/${p}`, `/${p} gives ${fmt(2 ** (32 - p) - 2)} usable addresses, which covers ${fmt(N)}, and /${p + 1} would give only ${fmt(2 ** (31 - p) - 2)}.`],
-      wrong: [[`/${p + 1}`, `Only ${fmt(2 ** (31 - p) - 2)} usable addresses: not enough.`], [`/${p - 1}`, `It works but wastes half the space; /${p} is the tightest fit.`], [`/${p + 2}`, `Only ${fmt(2 ** (30 - p) - 2)} usable addresses: far too small.`], [`/${p - 2}`, "It provides far more addresses than needed."]],
+      wrong: [[`/${p + 1}`, `Only ${fmt(2 ** (31 - p) - 2)} usable addresses: not enough.`], [`/${p - 1}`, `It works but wastes half the space; /${p} is the tightest fit.`], ...(p + 2 <= 30 ? [[`/${p + 2}`, `Only ${fmt(2 ** (30 - p) - 2)} usable addresses: far too small.`]] : []), [`/${p - 2}`, "It provides far more addresses than needed."], [`/${p - 3}`, "It provides far more addresses than needed."]],
       explanation: `Find the smallest number of host bits h with 2^h - 2 >= ${fmt(N)}. Here h = ${32 - p}, so the prefix is /${p}.` });
   }
   // Subnet count

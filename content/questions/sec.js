@@ -92,7 +92,7 @@
   single({ id: "SEC-015", domain: D, obj: ["11:5.6", "20:4.6"], difficulty: 2, format: "troubleshooting",
     exhibit: "R1# show running-config\nip access-list extended BLOCK-GUEST\n deny ip 192.168.20.0 0.0.0.255 192.168.50.0 0.0.0.255\ninterface GigabitEthernet0/1\n ip address 192.168.20.1 255.255.255.0\n ip access-group BLOCK-GUEST in",
     q: "After applying BLOCK-GUEST, guests can no longer reach the Internet or any other network. What is the cause?",
-    options: ["ACLs applied inbound block all traffic", "The ACL ends with an implicit deny and has no permit statement", "The deny statement uses the wrong wildcard mask", "ACLs cannot be applied to the guest interface"], answer: [1],
+    options: ["ACLs that are applied inbound always block all of the traffic", "The ACL ends with an implicit deny and has no permit statement", "The deny statement uses the wrong wildcard mask for the subnet", "ACLs cannot be applied to an interface used for guests"], answer: [1],
     why: ["Inbound ACLs filter only what they match.", "Every ACL ends with an invisible 'deny ip any any'; without a final 'permit ip any any' all other traffic is dropped.", "The wildcard 0.0.0.255 matches the /24 as intended.", "ACLs can be applied to any routed interface."],
     explanation: "Add 'permit ip any any' as the last entry when the goal is to block only specific traffic.", related: ["l:lab-acl"] });
 
