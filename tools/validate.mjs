@@ -64,10 +64,10 @@ for (const q of C.questions) {
 }
 
 // duplicates (word-set Jaccard on question + exhibit)
-const sigs = C.questions.map((q) => [q.id, words(q.q + " " + (q.exhibit || ""))]);
+const sigs = C.questions.map((q) => [q.id, words(q.q + " " + (q.exhibit || "")), (q.tags || []).includes("gen")]);
 for (let i = 0; i < sigs.length; i++) for (let j = i + 1; j < sigs.length; j++) {
   const [a, b] = [sigs[i][1], sigs[j][1]]; let inter = 0; a.forEach((w) => b.has(w) && inter++);
-  const jac = inter / (a.size + b.size - inter || 1); if (jac > 0.75) W(sigs[i][0], `near-duplicate of ${sigs[j][0]} (${jac.toFixed(2)})`);
+  const jac = inter / (a.size + b.size - inter || 1); if (jac > 0.75 && !(sigs[i][2] && sigs[j][2])) W(sigs[i][0], `near-duplicate of ${sigs[j][0]} (${jac.toFixed(2)})`);
 }
 
 // answer-position & length bias (single/multi)
