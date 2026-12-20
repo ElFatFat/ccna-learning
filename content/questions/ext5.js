@@ -82,9 +82,9 @@
     ["Length, throttling and a second factor all raise the cost of attacks.", "Reuse spreads one compromise to every system.", "Notes are easily found.", "Defaults are publicly known."],
     "Modern guidance favors length and uniqueness, screening against breached passwords, and MFA over frequent forced changes.");
   match({ id: "SEC-053", domain: "11:5", obj: ["11:5.4"], difficulty: 2, format: "concept", q: "Match each authentication factor with an example.",
-    left: ["Something you know", "Something you have", "Something you are", "Digital certificate"],
+    left: ["Something you know", "Something you have", "Something you are", "Certificate-based credential"],
     right: ["A passphrase", "A smart card", "A fingerprint", "A signed public key identifying a device or user", "A network cable"], answer: [0, 1, 2, 3],
-    explanation: "Certificates bind an identity to a public key and are used by 802.1X, VPNs and TLS. Biometrics and tokens add factors beyond passwords." });
+    explanation: "A certificate is a form of possession (something you have) that binds an identity to a public key; it is used by 802.1X, VPNs and TLS. Biometrics and tokens add factors beyond passwords." });
 
   /* 5.5 VPN */
   E("SEC-054", ["11:5.5", "20:4.5"], 2, "scenario", "A traveling employee needs secure access to the corporate network from a laptop on hotel Wi-Fi. Which VPN type fits?",
@@ -129,11 +129,11 @@
     ["Standard 1-99 and 1300-1999; extended 100-199 and 2000-2699", "Standard 100-199 and extended 1-99", "Standard 200-299 and extended 300-399", "Both standard and extended use 1-99"], [0],
     ["These are the IOS ranges.", "These are reversed.", "These ranges are not ACLs.", "Extended ACLs use different ranges."],
     "Named ACLs avoid number limits and are easier to edit. Standard and extended lists use different numbers, but both can be written as named ACLs with 'ip access-list standard|extended NAME'.");
-  E("SEC-064", ["11:5.6", "20:4.6"], 3, "output", "The ACL is applied inbound, but the hit counts remain at zero while the targeted traffic flows. What is a likely mistake?",
+  E("SEC-064", ["11:5.6", "20:4.6"], 3, "output", "The ACL is applied inbound, but no ACE shows a match counter even though the targeted traffic flows. What is a likely mistake?",
     ["The ACL is applied to the wrong interface or direction", "The ACL has too many entries for the interface", "The VLAN of the interface is the native VLAN", "The ACL uses a name instead of a number"], [0],
     ["Traffic that never passes the filtered interface or direction does not match.", "The size is not a problem here.", "Native VLAN is unrelated.", "Names are fine."],
     "Check 'show ip interface' for the applied direction and 'show access-lists' for counters.",
-    { exhibit: "R1# show access-lists BLOCK-WEB\nExtended IP access list BLOCK-WEB\n    10 deny tcp 192.168.10.0 0.0.0.255 any eq 80 (0 matches)\n    20 permit ip any any (0 matches)" });
+    { exhibit: "R1# show access-lists BLOCK-WEB\nExtended IP access list BLOCK-WEB\n    10 deny tcp 192.168.10.0 0.0.0.255 any eq 80\n    20 permit ip any any" });
 
   /* 5.7 Layer 2 security */
   E("SEC-065", ["11:5.7", "20:4.7"], 2, "concept", "In DHCP snooping, which ports should be configured as trusted?",
@@ -206,8 +206,8 @@
     ["Engineers define intent and validate outcomes.", "Knowledge remains essential.", "Controls remain necessary.", "Automation applies to all domains."],
     "Version control, testing and peer review for automation code become part of operations.");
   match({ id: "AUTO-031", domain: "11:6", obj: ["11:6.2"], difficulty: 2, format: "concept", q: "Match each statement with traditional networking or controller-based networking.",
-    left: ["Each device is configured individually", "A central controller programs many devices", "Policy is defined once and distributed", "Troubleshooting typically involves logging in to each device"],
-    right: ["Traditional", "Controller-based", "Controller-based", "Traditional"], answer: [0, 1, 2, 3],
+    left: ["Each device is configured and troubleshot individually through its own CLI", "A central controller programs many devices from one policy", "A simulator used to practice configurations offline"],
+    right: ["Traditional networking", "Controller-based networking", "Cisco Packet Tracer", "Packet capture"], answer: [0, 1, 2],
     explanation: "Controller-based networking centralizes management and policy, improving consistency and visibility." });
   A("AUTO-032", ["11:6.2", "11:6.3"], 2, "concept", "Which Cisco product is a controller for campus networks that provides automation and assurance through a GUI and REST APIs?",
     ["Cisco Catalyst Center (formerly DNA Center)", "Cisco Packet Tracer, a network simulation tool", "Cisco IOS XE command line on each device", "Cisco Webex for meetings and collaboration"], [0],
@@ -216,7 +216,7 @@
   match({ id: "AUTO-033", domain: "11:6", obj: ["11:6.3"], difficulty: 2, format: "concept", q: "Match each plane with its role.",
     left: ["Data plane", "Control plane", "Management plane"],
     right: ["Forwards packets and frames", "Builds routing and forwarding information (for example OSPF)", "Handles configuration and monitoring (SSH, SNMP)", "Encrypts user traffic"], answer: [0, 1, 2],
-    explanation: "SDN separates these planes: the controller takes over control-plane decisions while devices keep the data plane." });
+    explanation: "In software-defined networking the control plane is logically centralized in a controller while the data plane stays on the devices. Controller-based products such as Catalyst Center centralize management and policy, and the devices still forward traffic themselves." });
   A("AUTO-034", ["11:6.3"], 2, "concept", "In SDN, which interface lets applications talk to the controller?",
     ["Northbound API", "Southbound API", "Console port", "Spanning tree"], [0],
     ["Northbound APIs (often REST) serve applications and operators.", "Southbound APIs connect the controller to devices.", "A console is local access.", "STP is a Layer 2 protocol."],
@@ -253,7 +253,7 @@
     ["Creates a new VLAN resource on the device", "Reads the list of existing VLANs from the device", "Deletes VLAN 50 from the device configuration", "Logs out the user and ends the API session"], [0],
     ["POST sends data to create a resource.", "Reading uses GET.", "Deleting uses DELETE.", "Logout is a separate call."],
     "The URI identifies the resource, the method defines the action and the JSON body carries the data.",
-    { exhibit: "POST /restconf/data/Cisco-IOS-XE-native:native/vlan HTTP/1.1\nContent-Type: application/yang-data+json\n\n{ \"vlan-list\": { \"id\": 50, \"name\": \"GUEST\" } }" });
+    { exhibit: "POST /restconf/data/Cisco-IOS-XE-native:native/vlan HTTP/1.1\nContent-Type: application/yang-data+json\n\n{ \"Cisco-IOS-XE-vlan:vlan-list\": { \"id\": 50, \"name\": \"GUEST\" } }" });
   A("AUTO-043", ["11:6.5", "11:6.7"], 2, "concept", "Which data encoding formats are commonly used by network APIs?",
     ["JSON, XML and YAML", "HTML, CSS and JPEG", "PDF, DOC and MP3", "ISO and ZIP"], [0],
     ["These are structured data formats.", "Those are presentation and media formats.", "Those are document and media formats.", "Those are archive formats."],
@@ -270,10 +270,10 @@
     ["A declarative infrastructure-as-code tool that tracks resource state", "A command-line parser for syslog messages", "A wireless survey and heat-mapping tool", "A dynamic routing protocol for large networks"], [0],
     ["Terraform plans changes by comparing desired and actual state.", "Not a parser.", "Not a survey tool.", "Not a protocol."],
     "Terraform provisions infrastructure (clouds, networks); Ansible typically configures systems and devices.");
-  match({ id: "AUTO-047", domain: "11:6", obj: ["11:6.6"], difficulty: 3, format: "concept", q: "Match each tool with its typical model.",
+  match({ id: "AUTO-047", domain: "11:6", obj: ["11:6.6"], difficulty: 3, format: "concept", q: "Match each tool with its typical model. (Puppet and Chef are outside the current blueprint and are shown only for contrast.)",
     left: ["Ansible", "Puppet", "Chef", "Terraform"],
     right: ["Agentless push using YAML", "Agent-based pull using manifests", "Agent-based pull using recipes", "Declarative provisioning using state", "Packet capture"], answer: [0, 1, 2, 3],
-    explanation: "Know the models: push vs pull, agent vs agentless, and imperative-style playbooks vs declarative state." });
+    explanation: "Ansible pushes tasks from a control node without agents; Puppet and Chef typically run an agent that pulls its configuration from a server; Terraform declares the desired end state and tracks it in a state file. Only Ansible and Terraform are named in the exam topics." });
   A("AUTO-048", ["11:6.6"], 2, "output", "What does this playbook task do?",
     ["Runs 'show version' on the devices in the 'routers' group", "Configures OSPF on each of the routers", "Reboots all of the routers in the group", "Deletes the startup configuration of the routers"], [0],
     ["The ios_command module sends the listed commands.", "No OSPF commands are present.", "No reload command is listed.", "No erase command is listed."],

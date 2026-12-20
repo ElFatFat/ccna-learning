@@ -18,7 +18,7 @@
     explanation: "C marks connected networks, L marks the local interface address as a /32 host route, S is static and O is OSPF. EIGRP routes are labeled D, which is why that distractor is wrong." });
 
   single({ id: "IP-003", domain: D, obj: ["11:3.1", "11:3.2", "20:3.1"], difficulty: 2, format: "output",
-    exhibit: "R1# show ip route\nGateway of last resort is 203.0.113.1 to network 0.0.0.0\n\nS*   0.0.0.0/0 [1/0] via 203.0.113.1\n     10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks\nC       10.1.1.0/24 is directly connected, GigabitEthernet0/0\nL       10.1.1.1/32 is directly connected, GigabitEthernet0/0\nO       10.2.0.0/16 [110/20] via 10.1.1.2, 00:03:11, GigabitEthernet0/0",
+    exhibit: "R1# show ip route\nGateway of last resort is 203.0.113.1 to network 0.0.0.0\n\nS*   0.0.0.0/0 [1/0] via 203.0.113.1\n     10.0.0.0/8 is variably subnetted, 3 subnets, 3 masks\nC       10.1.1.0/24 is directly connected, GigabitEthernet0/0\nL       10.1.1.1/32 is directly connected, GigabitEthernet0/0\nO       10.2.0.0/16 [110/20] via 10.1.1.2, 00:03:11, GigabitEthernet0/0",
     q: "How will R1 forward a packet destined to 8.8.8.8?",
     options: ["It is dropped because no specific route exists", "It is sent to 10.1.1.2 because OSPF has a lower metric", "It is sent to 203.0.113.1 using the default route", "It is sent out Gi0/0 as a connected route"], answer: [2],
     why: ["The default route 0.0.0.0/0 matches every destination that has no more specific route.", "The OSPF route is 10.2.0.0/16 and does not match 8.8.8.8.", "The default route (gateway of last resort) is the only match, so the next hop is 203.0.113.1.", "The connected network is 10.1.1.0/24, which does not include 8.8.8.8."],
@@ -175,8 +175,8 @@
     explanation: "OSPF uses 224.0.0.5 for all OSPF routers and 224.0.0.6 for the DR and BDR. In IPv6 the equivalents are FF02::5 and FF02::6." });
 
   single({ id: "IP-028", domain: "20:3", obj: ["20:3.3"], difficulty: 3, format: "troubleshooting",
-    exhibit: "R1# show ipv6 ospf\n%OSPFv3: Router process 1 has no router-id configured.\n\nR1 interfaces have only IPv6 addresses; no IPv4 address is configured anywhere on the router.",
-    q: "An OSPFv3 process on a router with only IPv6 addresses refuses to start. What is the fix?",
+    exhibit: "R1# show ipv6 ospf\nR1(config)# ipv6 router ospf 1\n%OSPFv3-4-NORTRID: Process 1 could not pick a router-id, please configure manually\n\nR1 interfaces have only IPv6 addresses; no IPv4 address is configured anywhere on the router.",
+    q: "An OSPFv3 process on a router with only IPv6 addresses fails to start because it has no router ID. What is the fix?",
     options: ["Enable 'ipv6 unicast-routing' separately on each interface", "Configure a 32-bit router ID manually with the router-id command", "Use OSPFv2 network statements that list the IPv6 prefixes", "Configure area 0 as a stub area on the router"], answer: [1],
     why: ["'ipv6 unicast-routing' is a global command and is not the cause of this message.", "OSPFv3 still uses a 32-bit router ID in IPv4 format, which must be configured manually when no IPv4 address exists.", "OSPFv2 network statements cannot carry IPv6 prefixes.", "Area type is unrelated to the process starting."],
     explanation: "OSPFv3 enables the protocol per interface (ipv6 ospf <pid> area <id>) but retains the 32-bit router ID format. Without an IPv4 address on any interface it must be set explicitly.", related: ["n:ospf"] });

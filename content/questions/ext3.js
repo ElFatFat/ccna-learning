@@ -26,10 +26,10 @@
     ["Create VLAN 20 on SW2", "Change the native VLAN on SW1", "Enable CDP on SW2", "Raise the STP priority on SW2"], [0],
     ["A VLAN must exist on every switch that carries it.", "Native VLAN is unrelated here.", "CDP does not carry user data.", "STP priority does not create a VLAN."],
     "Ports assigned to a missing VLAN are inactive and a trunk cannot forward a VLAN that the switch does not know. Use 'vlan 20' in global configuration.");
-  S("NA-043", ["11:2.1"], 3, "troubleshooting", "A port is configured with 'switchport access vlan 50', but 'show interfaces status' shows it in VLAN 1 and 'show vlan' lacks VLAN 50. The port is up. Which statement explains this?",
-    ["The port has been configured as an 802.1Q trunk", "The VLAN was removed or never created, so the port shows as inactive with no valid VLAN", "The port is err-disabled by BPDU guard after a rogue switch appeared", "The switch is a VTP server that deleted the VLAN everywhere"], [1],
+  S("NA-043", ["11:2.1"], 3, "troubleshooting", "A port is configured with 'switchport access vlan 50'. 'show interfaces status' lists the port in VLAN 50 with the status 'inactive', and 'show vlan brief' has no VLAN 50. Which statement explains this?",
+    ["The port has been configured as an 802.1Q trunk", "VLAN 50 was deleted or does not exist on this switch, so the port stays inactive until the VLAN exists", "The port is err-disabled by BPDU guard after a rogue switch appeared", "The switch is a VTP server that deleted the VLAN everywhere"], [1],
     ["Trunks do not use access VLANs.", "Without the VLAN in the database, the port cannot forward traffic.", "BPDU guard would show err-disabled.", "VTP mode does not explain this specific symptom."],
-    "Deleting a VLAN does not remove the access-port assignment. The port stays inactive until the VLAN is recreated.");
+    "Deleting a VLAN does not remove the access-port assignment. The port stays inactive and drops traffic until the VLAN is recreated with 'vlan 50'.");
   S("NA-044", ["11:2.1", "20:2.2"], 2, "config", "How is the voice VLAN configured on an access port that connects an IP phone?",
     ["switchport voice vlan 20", "switchport trunk voice 20", "voice vlan access 20", "switchport access voice 20"], [0],
     ["'switchport voice vlan 20' sends the voice VLAN to the phone.", "That syntax does not exist.", "That syntax does not exist.", "That syntax does not exist."],
@@ -56,7 +56,7 @@
     ["VLAN 40 is added to the existing list of allowed VLANs", "The list is replaced, so only VLAN 40 is carried", "The trunk goes down until the command is removed", "All VLANs remain allowed because the command is ignored"], [1],
     ["That requires the 'add' keyword.", "Without 'add', the command overwrites the allowed list.", "The trunk stays up.", "The command narrows the list."],
     "Use 'switchport trunk allowed vlan add 40' to append. This mistake is a classic cause of outages after a change.");
-  S("NA-050", ["11:2.2"], 2, "output", "'show interfaces trunk' lists VLANs allowed on the trunk but VLAN 25 does not appear under 'VLANs in spanning tree forwarding state and not pruned'. What are plausible reasons?",
+  S("NA-050", ["11:2.2"], 2, "output", "'show interfaces trunk' does not list VLAN 25 under 'VLANs in spanning tree forwarding state and not pruned'. What is a plausible reason?",
     ["VLAN 25 is not in the allowed list or does not exist on the switch", "The port is configured as an access port, not a trunk", "The native VLAN of the trunk is the default VLAN 1", "CDP is disabled on the interface of the trunk"], [0],
     ["A VLAN missing from the allowed list or database is not forwarded.", "The output is for a trunk interface.", "Native VLAN 1 is normal.", "CDP does not control forwarding."],
     "Check the allowed VLAN list, the VLAN database and spanning-tree state when a VLAN fails to cross a trunk.");
@@ -74,10 +74,10 @@
     ["show cdp neighbors", "show cdp neighbors detail", "show lldp", "show interfaces status"], [1],
     ["The summary omits IP and IOS version.", "The detail form lists IP address, platform and software version.", "'show lldp' only shows global status.", "That shows port status."],
     "Use 'show cdp neighbors detail' for full information and 'show lldp neighbors detail' for LLDP.");
-  S("NA-054", ["11:2.3"], 2, "config", "Which commands enable LLDP globally and allow a port to send LLDP frames?",
+  S("NA-054", ["11:2.3"], 2, "config", "Which command enables LLDP globally on a Cisco IOS switch?",
     ["lldp run", "cdp run", "lldp enable", "no lldp"], [0],
     ["'lldp run' enables LLDP globally on IOS.", "'cdp run' controls CDP.", "'lldp enable' is not an IOS command.", "'no lldp' is not valid."],
-    "LLDP is off by default on many IOS platforms. Use 'lldp transmit' and 'lldp receive' on interfaces.");
+    "LLDP is disabled globally by default on Catalyst switches. 'lldp run' enables it, and once it is on, every supported interface transmits and receives LLDP by default. 'lldp transmit' and 'lldp receive' are interface commands that are only needed to re-enable a direction disabled with 'no lldp transmit' or 'no lldp receive'.");
   S("NA-055", ["11:2.3", "20:2.3"], 2, "scenario", "Documentation says a switch connects to SW-DIST2 via Gi0/24. 'show cdp neighbors' shows SW-DIST1 on that port. What is the best conclusion?",
     ["The cable is connected to a different switch than documented, so the documentation must be corrected", "CDP is broken because it returned any neighbor at all", "The port speed mismatches between the two switches", "STP is blocking the port so the neighbor name is wrong"], [0],
     ["Live CDP data shows what is actually attached.", "CDP is working since it returned a neighbor.", "Speed does not affect the neighbor's name.", "STP does not change CDP results."],
@@ -164,11 +164,11 @@
   S("NA-074", ["11:2.7"], 2, "scenario", "A WLC has two uplinks to a distribution switch. How should the WLC be connected so both links are used and either may fail?",
     ["As two separate access ports that sit in two different VLANs", "As a link aggregation group (LAG) connected to a port-channel trunk", "With a rollover cable plugged into the controller console", "With one link left in a spanning-tree blocking state"], [1],
     ["That would split management and client networks incorrectly.", "A WLC LAG bundles ports; the switch uses a matching EtherChannel trunk.", "A rollover cable is for console.", "Blocked links carry no traffic."],
-    "WLCs usually connect to the switch through 802.1Q trunk ports carrying the management and client VLANs, often as a LAG. Check LAG mode compatibility with the platform.");
+    "WLCs usually connect to the switch through 802.1Q trunk ports carrying the management and client VLANs, often as a LAG. On an AireOS controller the switch port-channel must use 'channel-group <n> mode on', because LACP and PAgP are not supported on the controller.");
   S("NA-075", ["11:2.7"], 2, "scenario", "A lightweight AP in local mode must be connected to the access switch. Which port configuration is typical?",
     ["An access port in the AP management VLAN", "A trunk port that carries all of the VLANs", "A routed port with an IP address of its own", "A port that belongs to an EtherChannel bundle"], [0],
     ["In local mode, client data is tunneled to the WLC, so the AP only needs its management VLAN.", "A trunk is needed for FlexConnect local switching.", "The AP needs a Layer 2 connection to get DHCP.", "APs are not bundled."],
-    "An access port also supplies PoE. FlexConnect with local switching needs a trunk.");
+    "A local-mode AP tunnels all client traffic to the WLC in CAPWAP, so the switch port only needs to carry the AP management VLAN as an access port (PoE can be supplied on the same port). A FlexConnect AP with local switching needs an 802.1Q trunk instead.");
   M("NA-076", ["11:2.7"], 3, "concept", "Which TWO services must be reachable for a lightweight AP to join a WLC?",
     ["DHCP (or static address) for AP addressing", "A path to the WLC address through DNS, DHCP option 43 or broadcast discovery", "A RADIUS server for 802.1X users", "A TFTP server for client images", "An SNMP trap receiver"], [0, 1],
     ["The AP needs an IP address first.", "The AP discovers the WLC using DHCP option 43, DNS or other methods.", "RADIUS is for users, not for AP joining.", "Not required.", "Not required."],

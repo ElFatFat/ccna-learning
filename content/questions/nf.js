@@ -18,8 +18,8 @@
   single({ id: "NF-003", domain: D, obj: ["11:1.1"], difficulty: 2, format: "concept",
     q: "A switch must power a ceiling AP that needs up to 30 W at the power sourcing equipment (PSE). Which PoE standard is the minimum that satisfies this?",
     options: ["IEEE 802.3af (Type 1)", "IEEE 802.3at (Type 2, PoE+)", "IEEE 802.3bt Type 4", "IEEE 802.3u"], answer: [1],
-    why: ["802.3af provides 15.4 W at the PSE, which is not enough.", "802.3at (PoE+) supplies up to 30 W at the PSE, meeting the requirement with the least capability.", "802.3bt Type 4 delivers up to 90-100 W, more than needed; not the minimum.", "802.3u is Fast Ethernet, unrelated to power delivery."],
-    explanation: "802.3af is 15.4 W, 802.3at 30 W, and 802.3bt raises this to 60 W (Type 3) and 90-100 W (Type 4). The minimum standard that meets 30 W is 802.3at.", related: ["g:PoE"] });
+    why: ["802.3af provides 15.4 W at the PSE, which is not enough.", "802.3at (PoE+) supplies up to 30 W at the PSE, meeting the requirement with the least capability.", "802.3bt Type 4 delivers up to 90 W at the PSE, more than needed; not the minimum.", "802.3u is Fast Ethernet, unrelated to power delivery."],
+    explanation: "802.3af is 15.4 W, 802.3at 30 W, and 802.3bt raises this to 60 W (Type 3) and 90 W (Type 4). The minimum standard that meets 30 W is 802.3at.", related: ["g:PoE"] });
 
   single({ id: "NF-004", domain: D, obj: ["11:1.2"], difficulty: 2, format: "scenario",
     q: "A medium-sized building has 12 access switches that uplink to two high-end switches. These two switches provide both inter-VLAN routing for the building and the connection to the WAN router. Which topology architecture is this?",

@@ -98,8 +98,8 @@
     "On a full-duplex link no collisions should occur. Late collisions, runts and CRC errors point to a duplex mismatch; make both ends auto or identical.",
     { exhibit: "SW1# show interfaces gi0/3\n  Half-duplex, 100Mb/s\n  12 late collision, 340 runts, 211 CRC" });
   S("NF-063", ["11:1.4"], 2, "output", "What does the status 'GigabitEthernet0/1 is down, line protocol is down' normally point to?",
-    ["A problem at the physical layer such as a cable or a shut down far end", "A VLAN that is missing from the VLAN database on the switch", "An incorrect default gateway configured on the connected host", "A native VLAN mismatch between the two ends of a trunk link"], [0],
-    ["down/down indicates no physical link was detected.", "A missing VLAN shows as inactive port status, not down/down.", "The host's gateway is irrelevant to link state.", "A native VLAN mismatch does not bring a link down."],
+    ["A problem at the physical layer such as a cable or a shut down far end", "A trunk allowed-VLAN list that omits the native VLAN of the link", "An incorrect default gateway configured on the connected host", "A native VLAN mismatch between the two ends of a trunk link"], [0],
+    ["down/down indicates no physical link was detected.", "A trunk allowed-list that omits the native VLAN does not take the physical link down.", "The host's gateway is irrelevant to link state.", "A native VLAN mismatch does not bring a link down."],
     "Interpret the pair: down/down = layer 1; up/down = layer 2 issue (encapsulation, keepalive); administratively down = shutdown command; up/up = operational.");
   S("NF-064", ["11:1.4"], 3, "scenario", "SW1 Fa0/1 is hard-coded to 100 Mbps full duplex. SW2 Fa0/1 is set to auto. What is the most likely result?",
     ["Both ends negotiate 100 Mbps full duplex automatically without errors", "SW2 detects 100 Mbps but falls back to half duplex, creating a duplex mismatch", "The link will not come up at all until both sides are changed", "SW1 changes itself to half duplex to match what SW2 reports"], [1],
@@ -127,8 +127,8 @@
     ["TCP numbers bytes and acknowledges them.", "Both protocols use ports.", "TCP uses windowing to control the sender rate.", "Both protocols have a checksum.", "Both multiplex applications using ports."],
     "TCP adds reliability, ordering and flow control; UDP is a thin, connectionless datagram service.");
   M("NF-070", ["11:1.5"], 1, "concept", "Which TWO applications commonly rely on UDP?",
-    ["Voice over IP media streams", "Secure shell sessions", "DNS queries", "File transfer with FTP", "Web browsing with HTTPS"], [0, 2],
-    ["Real-time media tolerates loss but not delay.", "SSH uses TCP.", "Most DNS queries are small UDP requests.", "FTP uses TCP.", "HTTPS uses TCP (or QUIC over UDP in HTTP/3)."],
+    ["Voice over IP media streams", "Secure shell sessions", "DNS queries", "File transfer with FTP", "Telnet sessions to a router"], [0, 2],
+    ["Real-time media tolerates loss but not delay.", "SSH uses TCP.", "Most DNS queries are small UDP requests.", "FTP uses TCP.", "Telnet uses TCP port 23."],
     "UDP is used when low overhead or timeliness matters more than reliability: voice, video, DNS, DHCP, TFTP, SNMP, syslog.");
   match({ id: "NF-071", domain: D, obj: ["11:1.5"], difficulty: 1, format: "concept", q: "Match each term with its description.",
     left: ["UDP", "TCP", "TCP window size", "TCP sequence number"],
@@ -154,7 +154,7 @@
   M("NF-076", ["11:1.7"], 2, "concept", "Which TWO of these addresses are never forwarded by Internet routers because they are loopback or link-local?",
     ["127.0.0.1", "8.8.8.8", "169.254.10.10", "1.1.1.1", "203.0.114.5"], [0, 2],
     ["127.0.0.0/8 is the loopback range and stays inside the host.", "8.8.8.8 is a public address.", "169.254.0.0/16 is link-local and valid on one segment only.", "1.1.1.1 is a public address.", "203.0.114.5 is public (the documentation block is 203.0.113.0/24)."],
-    "Besides RFC 1918, other special ranges exist: loopback 127.0.0.0/8, link-local 169.254.0.0/16 and documentation blocks. None of them is routed across the Internet.");
+    "Besides RFC 1918, other special ranges exist: loopback 127.0.0.0/8, link-local 169.254.0.0/16 and documentation blocks such as 203.0.113.0/24. None of them is routed across the Internet. Note that 203.0.114.5 lies outside that block and is an ordinary public address.");
 
   /* 1.10 Client OS verification */
   match({ id: "NF-077", domain: D, obj: ["11:1.10", "20:1.6"], difficulty: 1, format: "concept", q: "Match each OS command with the information it shows.",
@@ -222,8 +222,8 @@
     ["The address is affected.", "IOS removes the address when the VRF changes and warns that it was removed.", "The interface stays administratively enabled.", "VRFs keep routing tables separate."],
     "Assign the VRF first, then configure the IP address. Verify with 'show ip vrf' and 'show ip route vrf RED'.");
   S("NF-092", ["11:1.12", "20:1.2"], 1, "concept", "Which of these is typically a Type 2 (hosted) hypervisor?",
-    ["VMware ESXi on bare metal", "Oracle VirtualBox on a Windows laptop", "KVM in a Linux server kernel", "Hyper-V role on a bare-metal server"], [1],
-    ["ESXi runs directly on hardware.", "VirtualBox runs as an application on a host operating system.", "KVM turns the Linux kernel into a Type 1 hypervisor.", "Hyper-V runs beneath the management OS."],
+    ["VMware ESXi on bare metal", "Oracle VirtualBox on a Windows laptop", "Xen running on bare metal", "Hyper-V role on a bare-metal server"], [1],
+    ["ESXi runs directly on hardware.", "VirtualBox runs as an application on a host operating system.", "Xen runs directly on the hardware as a Type 1 hypervisor.", "Hyper-V runs beneath the management OS."],
     "Type 2 hypervisors run on top of a desktop or server OS and are common for labs and testing.");
 
   /* 1.13 Switching concepts */

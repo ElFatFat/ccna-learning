@@ -20,7 +20,7 @@
     left: ["Data plane", "Control plane", "Management plane"],
     right: ["Forwards user traffic according to forwarding tables", "Builds routing and forwarding tables using protocols such as OSPF", "Provides device access and configuration through SSH, SNMP and APIs", "Encrypts frames between adjacent switches"],
     answer: [0, 1, 2],
-    explanation: "Software-defined networking moves the control plane logic to a central controller while the data plane stays on the devices. The management plane covers configuration and monitoring access.", related: ["g:SDN"] });
+    explanation: "In software-defined networking the control plane is logically centralized in a controller while the data plane stays on the devices; controller-based products such as Catalyst Center centralize management and policy, and the devices still forward traffic themselves. The management plane covers configuration and monitoring access.", related: ["g:SDN"] });
 
   single({ id: "AUTO-004", domain: D, obj: ["11:6.3", "11:6.5"], difficulty: 2, format: "scenario",
     q: "A Python script sends an HTTPS request to the controller's REST API to create a new VLAN for the whole campus. Which type of API interface is the script using?",

@@ -12,8 +12,8 @@
   single({ id: "NF-033", domain: "11:1", obj: ["11:1.10", "20:1.6"], difficulty: 2, format: "output",
     exhibit: "C:\\> ipconfig\n\nEthernet adapter Ethernet:\n   Connection-specific DNS Suffix  . :\n   Autoconfiguration IPv4 Address. . : 169.254.88.17\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :",
     q: "A user reports no network access. The output above is from their PC, which is set to obtain its address automatically. What does it indicate?",
-    options: ["The host reached a DHCP server that has an empty address pool", "The host failed to get a DHCP lease and assigned itself a link-local address", "The host is using a statically configured address in a private range", "The default gateway was removed by an extended ACL"], answer: [1],
-    why: ["An exhausted pool leaves the client without a lease, which then leads to the same fallback, but the output itself proves only that no lease was received, not why.", "A 169.254.0.0/16 address with a /16 mask and no gateway is the automatic private (link-local) address chosen when no DHCP offer arrives.", "169.254.0.0/16 is not an RFC 1918 block, and a static address would normally include a gateway.", "ACLs filter forwarded packets; they do not remove a host's gateway setting."],
+    options: ["The host received a lease from DHCP with a 255.255.0.0 subnet mask", "The host failed to get a DHCP lease and assigned itself a link-local address", "The host is using a statically configured address in a private range", "The default gateway was removed by an extended ACL"], answer: [1],
+    why: ["A lease from DHCP would come with a matching subnet mask and a gateway, not a 169.254.0.0/16 address.", "A 169.254.0.0/16 address with a /16 mask and no gateway is the automatic private (link-local) address chosen when no DHCP offer arrives.", "169.254.0.0/16 is not an RFC 1918 block, and a static address would normally include a gateway.", "ACLs filter forwarded packets; they do not remove a host's gateway setting."],
     explanation: "When a client set for DHCP gets no reply, Windows and macOS fall back to 169.254.x.x (APIPA). Next steps: check the cable and VLAN, then confirm the DHCP server or relay (ip helper-address) is reachable from that VLAN.", related: ["g:DHCP"] });
 
   single({ id: "NF-034", domain: "11:1", obj: ["11:1.10", "20:1.6"], difficulty: 2, format: "output",
@@ -30,7 +30,7 @@
     explanation: "VRFs virtualize the Layer 3 control and data plane. Each interface is assigned to a VRF, which gets its own routing table and can reuse the same address space as another VRF.", related: ["n:network-components"] });
 
   single({ id: "NF-036", domain: "11:1", obj: ["11:1.13"], difficulty: 2, format: "output",
-    exhibit: "SW1# show mac address-table dynamic\nVlan  Mac Address       Type     Ports\n  10  aaaa.aaaa.0001    DYNAMIC  Fa0/1\n  10  aaaa.aaaa.0002    DYNAMIC  Fa0/2\n  10  aaaa.aaaa.0003    DYNAMIC  Fa0/3\n  20  aaaa.aaaa.0010    DYNAMIC  Fa0/10\n\nFa0/1-Fa0/3 are access ports in VLAN 10. Fa0/10 is an access port in VLAN 20.",
+    exhibit: "SW1# show mac address-table dynamic\nVlan  Mac Address       Type     Ports\n  10  aaaa.aaaa.0001    DYNAMIC  Fa0/1\n  10  aaaa.aaaa.0002    DYNAMIC  Fa0/2\n  10  aaaa.aaaa.0003    DYNAMIC  Fa0/3\n  20  aaaa.aaaa.0010    DYNAMIC  Fa0/10\n\nFa0/1-Fa0/3 are access ports in VLAN 10. Fa0/10 is an access port in VLAN 20. No other ports are members of VLAN 10.",
     q: "A frame arrives on Fa0/1 in VLAN 10 with destination MAC aaaa.aaaa.0009. What does SW1 do?",
     options: ["Drops the frame because the MAC address is unknown", "Sends it out Fa0/2, Fa0/3 and Fa0/10", "Sends the frame back out Fa0/1 and learns the destination", "Floods it out Fa0/2 and Fa0/3, but not Fa0/1 or Fa0/10"], answer: [3],
     why: ["Switches never drop a frame only because its destination is unknown; they flood it.", "Fa0/10 is in VLAN 20, and flooding is limited to the frame's VLAN.", "A switch never forwards a frame out the port it arrived on, and it learns source addresses, not destinations.", "An unknown unicast is flooded out every port in the same VLAN except the ingress port: here Fa0/2 and Fa0/3."],
@@ -96,7 +96,7 @@
   /* ---------- IP Connectivity ---------- */
   single({ id: "IP-039", domain: "11:3", obj: ["11:3.3", "20:3.2"], difficulty: 3, format: "config",
     exhibit: "R1(config)# ipv6 route 2001:db8:2::/64 fe80::2\n% Interface has to be specified for a link-local nexthop",
-    q: "An engineer tries to add an IPv6 static route that uses a neighbor's link-local address as the next hop. How should the command be corrected?",
+    q: "An engineer tries to add an IPv6 static route that must keep using a neighbor's link-local address as the next hop. How should the command be corrected?",
     options: ["Replace the next hop with the neighbor's global address and keep the same command", "Add the keyword 'link-local' after the prefix", "Add the exit interface, for example 'ipv6 route 2001:db8:2::/64 GigabitEthernet0/1 fe80::2'", "Use 'ipv6 route 2001:db8:2::/64 null0'"], answer: [2],
     why: ["A global next hop would be accepted without an interface, but it would not answer how to use the link-local next hop that was asked for.", "No such keyword exists in the command.", "The same link-local address can exist on several interfaces, so the router needs the exit interface to know which link to use.", "A null0 route silently discards traffic to that prefix instead of forwarding it."],
     explanation: "A link-local next hop is only meaningful on a specific link, so IOS requires the interface in the static route (or a fully specified route). Also verify that 'ipv6 unicast-routing' is enabled.", related: ["g:IPv6"] });
@@ -118,8 +118,8 @@
   single({ id: "IP-042", domain: "11:3", obj: ["11:3.5", "20:3.4"], difficulty: 3, format: "output",
     exhibit: "R2# show standby brief\n                     P indicates configured to preempt.\nInterface  Grp  Pri P State    Active    Standby  Virtual IP\nGi0/0      10   110   Standby  10.1.1.2  local    10.1.1.1\n\nR2(config-if)# standby 10 priority 110",
     q: "R2 is meant to be the primary gateway with priority 110, while R1 (10.1.1.2) has the default priority 100, yet R1 is Active. What explains it?",
-    options: ["HSRP always keeps the router with the highest IP address active", "R2 has no preempt configured, so it does not take over from the already active R1", "The virtual IP 10.1.1.1 must differ from the real interface addresses of both routers", "R2's priority must be below 100 to become active"], answer: [1],
-    why: ["Highest IP address is only the tie-breaker when priorities are equal.", "The P column is empty for R2. Without 'standby 10 preempt', a higher-priority router does not take over from an active router.", "The virtual IP is already distinct from the real addresses; this is not the issue.", "Higher priority wins; a priority of 110 is above the default of 100."],
+    options: ["HSRP always keeps the router with the highest IP address active", "R2 has no preempt configured, so it does not take over from the already active R1", "The virtual IP 10.1.1.1 must be identical to the real address 10.1.1.2 of R1", "R2's priority must be below 100 to become active"], answer: [1],
+    why: ["Highest IP address is only the tie-breaker when priorities are equal.", "The P column is empty for R2. Without 'standby 10 preempt', a higher-priority router does not take over from an active router.", "The virtual IP is intentionally different from every real address, so this statement is false.", "Higher priority wins; a priority of 110 is above the default of 100."],
     explanation: "HSRP elects the active router at boot; a later, higher-priority router becomes active only if preempt is enabled. Configure 'standby 10 preempt' (optionally with a delay).", related: ["g:HSRP"] });
 
   /* ---------- IP Services ---------- */
@@ -168,14 +168,14 @@
     q: "The domain resolves normally to a web server, yet mail is rejected. What should the DNS administrator add?",
     options: ["An A record for the SMTP client's name", "A PTR record for 198.51.100.30", "An MX record pointing to the mail server's hostname", "A CNAME from corp.example to the mail server"], answer: [2],
     why: ["The sender's own name is not what the receiving domain's lookup requires.", "PTR affects reverse lookups, which some servers check for spam control, but the error is about a missing mail host for the domain.", "MX records tell senders which hosts accept mail for the domain. The target host also needs an A or AAAA record.", "A CNAME cannot coexist with other records at the zone apex, and it would redirect everything else."],
-    explanation: "Mail delivery starts with an MX lookup for the recipient's domain. No MX means senders may fall back to A, but many reject the mail. Always check MX first, then the target's A/AAAA record.", related: ["g:DNS"] });
+    explanation: "Mail delivery starts with an MX lookup for the recipient's domain. Without an MX, senders may fall back to the domain's A record (RFC 5321), but many policies and servers refuse that. Add an MX and make sure its target has an A or AAAA record. Always check MX first, then the target's A/AAAA record.", related: ["g:DNS"] });
 
   single({ id: "SVC-029", domain: "11:4", obj: ["20:4.2", "11:4.9"], difficulty: 3, format: "config",
     exhibit: "R1# show ip ssh\nSSH Enabled - version 2.0\n\nR1# show running-config | include ip scp|aaa\n(no output)\n\nadmin@pc:~$ scp r1.cfg admin@10.0.0.1:running-config\nlost connection",
     q: "SSH access to the router works, but copying a file to it with SCP fails. Which command enables the router side of SCP?",
     options: ["ip ssh version 1", "crypto key zeroize rsa", "ip scp server enable", "transport output scp"], answer: [2],
     why: ["Version 1 is weaker, and SSH already works in version 2.", "Zeroising keys deletes them and would stop SSH.", "The SCP server must be enabled explicitly on IOS XE. It runs on top of SSH and uses the same authentication.", "'transport output' controls outgoing sessions from the line, not an SCP service."],
-    explanation: "SCP and SFTP transfers rely on a working SSH server. On IOS XE, 'ip scp server enable' turns on SCP, and if AAA is used, exec authorization (aaa authorization exec) must permit the user.", related: ["n:device-access-aaa"] });
+    explanation: "SCP and SFTP transfers rely on a working SSH server. On IOS XE, 'ip scp server enable' turns on SCP. The user also needs privilege level 15 and, when AAA is used, 'aaa authorization exec' must permit the session. SFTP is a separate SSH-based server and does not need this command.", related: ["n:device-access-aaa"] });
 
   /* ---------- Security ---------- */
   single({ id: "SEC-029", domain: "11:5", obj: ["11:5.5", "20:4.5"], difficulty: 3, format: "scenario",
@@ -199,7 +199,7 @@
 
   order({ id: "SEC-032", domain: "11:5", obj: ["11:5.10", "11:2.9"], difficulty: 2, format: "config",
     q: "Arrange these WLC GUI steps for creating a WPA2-PSK WLAN in a sensible order.",
-    items: ["Create the WLAN and enter the profile name and SSID", "Select WPA2 with AES and PSK key management on the Security tab", "Enter the pre-shared key passphrase", "Map the WLAN to the VLAN interface and set Status to Enabled"],
+    items: ["Create the WLAN and enter the profile name and SSID", "Select WPA2 with AES and PSK key management on the Security tab", "Enter the pre-shared key passphrase", "Return to the General tab, select the VLAN interface and set Status to Enabled"],
     explanation: "Create the WLAN first, then define Layer 2 security and key, then choose the dynamic interface and enable the WLAN so clients never see a half-configured SSID.", related: ["g:WLC"] });
 
   single({ id: "SEC-033", domain: "11:5", obj: ["11:5.8", "11:2.8"], difficulty: 2, format: "scenario",

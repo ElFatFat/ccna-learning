@@ -86,7 +86,7 @@
 
   fill({ id: "SEC-014", domain: D, obj: ["11:5.6", "20:4.6"], difficulty: 3, format: "config", prompt: "R1(config-ext-nacl)#",
     q: "Inside a named extended ACL, enter the entry that permits TCP traffic from the subnet 10.1.1.0/24 to the host 10.2.2.10 on port 443 (use the numeric port).",
-    answer: ["permit tcp 10.1.1.0 0.0.0.255 host 10.2.2.10 eq 443", "permit tcp 10.1.1.0 0.0.0.255 host 10.2.2.10 eq https"],
+    answer: ["permit tcp 10.1.1.0 0.0.0.255 host 10.2.2.10 eq 443", "permit tcp 10.1.1.0 0.0.0.255 10.2.2.10 0.0.0.0 eq 443", "10 permit tcp 10.1.1.0 0.0.0.255 host 10.2.2.10 eq 443", "10 permit tcp 10.1.1.0 0.0.0.255 10.2.2.10 0.0.0.0 eq 443"],
     explanation: "Extended ACL syntax: permit|deny protocol source wildcard destination wildcard [operator port]. 'host x' is shorthand for x 0.0.0.0.", related: ["l:lab-acl"] });
 
   single({ id: "SEC-015", domain: D, obj: ["11:5.6", "20:4.6"], difficulty: 2, format: "troubleshooting",
@@ -133,7 +133,7 @@
     q: "Which command limits broadcast traffic on a switch port to 5 percent of the port bandwidth?",
     options: ["switchport port-security maximum 5", "storm-control broadcast level 5", "ip dhcp snooping limit rate 5", "spanning-tree bpduguard enable"], answer: [1],
     why: ["That limits the number of secure MAC addresses to 5.", "Storm control sets a threshold for broadcast, multicast or unicast traffic as a percentage of bandwidth.", "That limits DHCP packets per second for snooping.", "BPDU guard protects against unexpected BPDUs."],
-    explanation: "Storm control prevents a broadcast storm on one port from degrading the whole VLAN; when the threshold is exceeded the switch drops the excess or can shut the port down.", related: ["n:l2-security"] });
+    explanation: "Storm control prevents a broadcast storm on one port from degrading the whole VLAN; when the rising threshold is exceeded the port blocks that traffic type until the rate falls back below the falling threshold, or, with 'storm-control action shutdown', the port is err-disabled.", related: ["n:l2-security"] });
 
   single({ id: "SEC-022", domain: "20:4", obj: ["20:4.7"], difficulty: 2, format: "scenario",
     q: "A user plugs in a laptop with Internet sharing enabled, and nearby IPv6 hosts start receiving router advertisements from it, redirecting their default gateway. Which Layer 2 feature blocks such rogue advertisements on access ports?",

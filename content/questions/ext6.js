@@ -16,7 +16,7 @@
     ["Link-local addresses are confined to a single link and are not routed.", "They are generated automatically (EUI-64 or random) without manual input.", "Internet traffic uses global unicast addresses.", "Each interface creates its own link-local address when IPv6 is enabled.", "Each interface normally has a different address."],
     "Neighbor discovery, router advertisements and many routing protocols use link-local addresses as next hops.");
   FM("NF-101", ["11:1.9", "20:1.4"], 2, "concept", "Which TWO statements correctly contrast IPv6 with IPv4?",
-    ["IPv6 replaces broadcast with multicast and anycast mechanisms", "IPv6 uses ARP to resolve neighbors on the local link", "Neighbor Discovery Protocol replaces ARP for address resolution in IPv6", "IPv6 headers have a variable size of up to 60 bytes", "IPv6 addresses are 64 bits long"], [0, 2],
+    ["IPv6 has no broadcast and uses multicast instead, for example the all-nodes group FF02::1", "IPv6 uses ARP to resolve neighbors on the local link", "Neighbor Discovery Protocol replaces ARP for address resolution in IPv6", "IPv6 headers have a variable size of up to 60 bytes", "IPv6 addresses are 64 bits long"], [0, 2],
     ["There is no broadcast in IPv6; multicast groups such as FF02::1 are used.", "ARP is IPv4-only.", "NDP uses ICMPv6 neighbor solicitation and advertisement messages.", "The IPv6 base header has a fixed length of 40 bytes.", "IPv6 addresses are 128 bits long."],
     "NDP also provides router discovery, duplicate address detection and SLAAC support.");
   AM("NA-085", ["11:2.5", "11:5.7"], 3, "troubleshooting", "Which TWO events can place a switch port into the err-disabled state?",
@@ -59,7 +59,7 @@
     ["Configure a default route toward the ISP", "Increase the OSPF reference bandwidth", "Enable CDP on the WAN link", "Lower the STP priority"], [0],
     ["A default route provides a path for unknown destinations.", "Reference bandwidth affects costs, not missing routes.", "CDP does not provide routing.", "STP priority is Layer 2."],
     "Add 'ip route 0.0.0.0 0.0.0.0 <ISP next hop>' or learn a default route dynamically.");
-  R("IP-077", ["11:3.5", "20:3.4"], 3, "config", "R1 is configured with 'standby 1 priority 110', 'standby 1 preempt' and 'standby 1 track GigabitEthernet0/1 20'. What happens when Gi0/1 goes down?",
+  R("IP-077", ["11:3.5", "20:3.4"], 3, "config", "R1 is configured with 'standby 1 priority 110', 'standby 1 preempt' and 'standby 1 track 1 decrement 20', where track object 1 monitors the line protocol of GigabitEthernet0/1. What happens when Gi0/1 goes down?",
     ["R1's priority drops to 90 and a standby with priority 100 can take over", "R1's priority becomes 130", "The HSRP group is deleted", "R1 shuts down Gi0/0"], [0],
     ["The track decrement lowers priority by 20, from 110 to 90, below the standby's 100.", "Tracking subtracts instead of adding.", "The group stays configured.", "No interface is shut."],
     "Tracking ties first-hop redundancy to uplink health. Preempt must be enabled on the standby for it to take over once priorities change.");
@@ -105,16 +105,16 @@
   S("SEC-082", ["11:5.5", "20:4.5"], 3, "troubleshooting", "An IPsec site-to-site tunnel works between public addresses but fails when one router sits behind a NAT device. Which mechanism helps ESP traffic traverse NAT?",
     ["NAT traversal, which encapsulates ESP in UDP port 4500", "Disabling IKE", "Changing the HTTP port", "Using AH instead of ESP"], [0],
     ["NAT-T wraps ESP in UDP so port-based translation works.", "IKE is required.", "HTTP is unrelated.", "AH breaks under NAT because it authenticates the address fields."],
-    "ESP is IP protocol 50 and has no ports, which NAT cannot translate; NAT-T solves this.");
+    "ESP is IP protocol 50 and has no port numbers, so PAT (many-to-one NAT) cannot track ESP flows; NAT-T detects NAT during IKE and encapsulates ESP in UDP port 4500.");
   T("AUTO-062", ["11:6.5"], 2, "output", "What does this REST call do?",
     ["Deletes the VLAN with ID 50", "Creates VLAN 50", "Reads VLAN 50", "Replaces the whole VLAN list"], [0],
     ["DELETE removes the resource identified by the URI.", "Creation uses POST.", "Reading uses GET.", "Replacing a list would use PUT on the collection."],
     "The HTTP method defines the action and the URI the resource, so DELETE on a specific list entry removes only that VLAN and nothing else.",
-    { exhibit: "DELETE /restconf/data/Cisco-IOS-XE-native:native/vlan/vlan-list=50 HTTP/1.1" });
+    { exhibit: "DELETE /restconf/data/Cisco-IOS-XE-native:native/vlan/Cisco-IOS-XE-vlan:vlan-list=50 HTTP/1.1" });
   TM("AUTO-063", ["11:6.2", "11:6.3"], 3, "concept", "Which TWO statements describe an SDN controller?",
     ["It provides a centralized view and management of the network", "It exposes northbound APIs for applications and southbound protocols to devices", "It forwards all user packets itself in its data plane", "It removes the need for any network devices", "It works only with wireless access points"], [0, 1],
     ["Centralization gives global visibility and consistent policy.", "Northbound serves applications; southbound talks to devices.", "Devices still forward packets.", "Devices remain necessary.", "Controllers manage wired and wireless."],
-    "Control-plane intelligence moves to the controller while the data plane stays on the devices.");
+    "In SDN the control plane is logically centralized in a controller, and controller-based products such as Catalyst Center add centralized management and policy, while the data plane stays on the devices.");
   T("AUTO-064", ["11:6.7"], 3, "output", "How many interface objects does this JSON contain, and what is the type of 'speed'?",
     ["Two objects; speed is a number", "One object; speed is a string", "Two objects; speed is a string", "Three objects; speed is a Boolean"], [0],
     ["The array holds two objects, and 1000 without quotes is numeric.", "There are two objects, not one.", "Unquoted values are not strings.", "There are two objects."],
@@ -128,7 +128,7 @@
     ["Hallucination; verify the output in documentation or a lab before use", "Overheating; replace the AI server", "Latency; increase the bandwidth", "Authorization failure; add AAA"], [0],
     ["Models can produce confident but incorrect content.", "Heat is irrelevant.", "Bandwidth does not cause wrong content.", "AAA does not fix wrong output."],
     "Treat AI output as a draft: validate against vendor documentation and test before applying.");
-  T("AUTO-067", ["11:6.4", "20:5.1"], 2, "scenario", "A platform analyzes years of interface error counters and warns that a line card is likely to fail next month. Which AI capability is this?",
+  T("AUTO-067", ["11:6.4"], 2, "scenario", "A platform analyzes years of interface error counters and warns that a line card is likely to fail next month. Which AI capability is this?",
     ["Predictive analytics", "Generative text writing", "A static ACL", "Spanning tree"], [0],
     ["Predictive models forecast future events from historical data.", "Generative models create content.", "ACLs are static rules.", "STP is a loop-prevention protocol."],
     "Predictive maintenance reduces unplanned outages by acting before failure, but it depends on enough good historical data to train the model.");

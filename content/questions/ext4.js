@@ -87,7 +87,7 @@
   P("IP-062", ["11:3.4", "20:3.3"], 3, "output", "A neighbor stays in EXSTART/EXCHANGE and never reaches FULL. What is a common cause?",
     ["An MTU mismatch between the two interfaces", "Different OSPF process IDs", "A different hostname", "A different interface description"], [0],
     ["Database descriptor packets are dropped when MTUs differ.", "Process IDs are locally significant.", "Hostnames do not matter.", "Descriptions do not matter."],
-    "Fix the MTU on both sides (or use 'ip ospf mtu-ignore' as a workaround). Check with 'show ip ospf interface'.",
+    "Fix the MTU on both sides (or use 'ip ospf mtu-ignore' as a workaround). Compare the MTU on both routers with 'show interfaces'.",
     { exhibit: "R1# show ip ospf neighbor\nNeighbor ID  Pri  State            Dead Time  Address    Interface\n2.2.2.2        1   EXSTART/DR       00:00:36   10.0.0.2   Gi0/0" });
   P("IP-064", ["11:3.4", "20:3.3"], 3, "output", "A neighbor stays in INIT. What does this state mean?",
     ["Hellos are received from the neighbor, but the router has not seen itself in the neighbor's Hello", "The databases of both routers are fully synchronized", "A DR election is currently in progress on the segment", "Authentication between the routers succeeded"], [0],
@@ -175,7 +175,7 @@
   V("SVC-040", ["11:4.3", "11:4.6"], 2, "concept", "Which UDP ports does DHCP use for the server and the client?",
     ["UDP 67 (server) and UDP 68 (client)", "UDP 53 and UDP 54", "UDP 161 and UDP 162", "TCP 20 and TCP 21"], [0],
     ["BOOTP/DHCP uses 67 and 68.", "Port 53 is used by DNS.", "161/162 is SNMP.", "20/21 is FTP."],
-    "Relay agents forward client broadcasts to the server on UDP 67, and the server replies to the client on UDP 68.");
+    "Clients send from UDP 68 to the server's UDP 67. A relay agent forwards the message to the server on UDP 67, and the reply finally reaches the client on UDP 68.");
   V("SVC-041", ["11:4.3", "20:4.4"], 2, "troubleshooting", "A domain's records are fine, but resolvers cannot find which servers answer authoritatively for it. Which record type delegates a zone to its authoritative name servers?",
     ["PTR", "NS", "CNAME", "AAAA"], [1],
     ["PTR is used for reverse lookups of addresses.", "NS records list the authoritative name servers of a zone.", "CNAME defines an alias for another name.", "AAAA maps a name to an IPv6 address."],
@@ -183,7 +183,7 @@
   V("SVC-042", ["11:4.3"], 1, "config", "Which command tells a router which DNS server to use for name resolution?",
     ["ip name-server 8.8.8.8", "ip dns 8.8.8.8", "dns-server 8.8.8.8", "ip resolver 8.8.8.8"], [0],
     ["'ip name-server' configures resolvers.", "This is not valid IOS syntax.", "That is a DHCP pool command.", "This is not valid IOS syntax."],
-    "Use 'ip domain-lookup' (enabled by default) to allow name resolution and 'ip domain name' for the local domain.");
+    "Use 'ip domain lookup' (older syntax 'ip domain-lookup'; enabled by default) to allow name resolution and 'ip domain name' for the local domain.");
   V("SVC-043", ["11:4.3", "20:4.4"], 2, "concept", "A client asks its configured DNS server for www.example.com, and that server queries other servers until it finds the answer. What is this server's role?",
     ["Recursive resolver", "Root hint only", "DHCP relay", "Authoritative server for every domain"], [0],
     ["A recursive resolver performs the full lookup on behalf of the client.", "Root servers only refer to others.", "DHCP relay forwards DHCP messages.", "No server is authoritative for all domains."],
@@ -226,7 +226,7 @@
   V("SVC-052", ["11:4.6", "20:1.7"], 1, "config", "Which interface command makes a router obtain its IPv4 address from a DHCP server?",
     ["ip address dhcp", "ip dhcp client", "dhcp enable", "ip helper-address dhcp"], [0],
     ["'ip address dhcp' turns the interface into a DHCP client.", "This is not valid IOS syntax.", "This is not valid IOS syntax.", "This is not valid IOS syntax."],
-    "This is common on branch routers whose WAN interface receives its address from the ISP; the default route is learned via DHCP as well.");
+    "This is common on branch routers whose WAN interface receives its address from the ISP; if the server supplies a default router, a default route with administrative distance 254 is installed as well.");
   V("SVC-053", ["11:4.6", "20:1.7"], 2, "concept", "Why is a DHCP relay agent needed when the DHCP server sits in another subnet?",
     ["Client broadcasts are not forwarded by routers", "DHCP uses TCP, which routers cannot forward", "Clients cannot use UDP outside their own subnet", "Routers cannot read or process DHCP messages at all"], [0],
     ["The relay converts the broadcast into a unicast to the server.", "DHCP uses UDP.", "Clients do use UDP.", "Routers can process them via relay."],
@@ -281,9 +281,9 @@
     ["FTP uses TCP (port 21 control) and logins; TFTP uses UDP 69 without authentication.", "TFTP uses UDP 69.", "FTP uses TCP.", "Neither encrypts."],
     "For secure transfer use SFTP or SCP, which run over SSH; FTP sends credentials in clear text and TFTP has no authentication.");
   V("SVC-066", ["11:4.9"], 1, "config", "Which command backs up the running configuration to a TFTP server?",
-    ["copy running-config tftp:", "copy tftp: running-config", "backup tftp", "write network"], [0],
+    ["copy running-config tftp:", "copy tftp: running-config", "backup tftp", "backup running-config tftp"], [0],
     ["The source comes first, the destination second.", "That restores a configuration from TFTP.", "This is not valid IOS syntax.", "Obsolete or unrelated."],
-    "Document the server address and file name when prompted, and confirm that the server is reachable.");
+    "Document the server address and file name when prompted, and confirm that the server is reachable. The legacy 'write network' form is obsolete; use copy.");
   V("SVC-067", ["11:4.9"], 2, "concept", "How many connections does an FTP session in active mode use?",
     ["One TCP connection for control and one for data", "Only one UDP connection", "Three TCP connections", "No connections, since FTP is connectionless"], [0],
     ["FTP separates control (port 21) and data (port 20 in active mode).", "FTP uses TCP.", "The session does not use three connections.", "FTP is connection-oriented."],

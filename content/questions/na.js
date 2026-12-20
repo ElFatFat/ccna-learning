@@ -109,7 +109,7 @@
     explanation: "The root bridge has the lowest bridge ID: priority first (including the extended system ID, here the VLAN number), then the lowest MAC address as tie-breaker.", related: ["g:STP"] });
 
   single({ id: "NA-018", domain: D, obj: ["11:2.5", "20:2.5"], difficulty: 3, format: "scenario",
-    exhibit: "Root Bridge: SW1\nSW3 has two paths to SW1:\n  Path A: direct link SW3-SW1, FastEthernet (100 Mbps)\n  Path B: SW3-SW2 GigabitEthernet, then SW2-SW1 GigabitEthernet\nSTP uses IEEE default costs.",
+    exhibit: "Root Bridge: SW1\nSW3 has two paths to SW1:\n  Path A: direct link SW3-SW1, FastEthernet (100 Mbps)\n  Path B: SW3-SW2 GigabitEthernet, then SW2-SW1 GigabitEthernet\nSTP uses the classic 802.1D (short) path-cost values: 1 Gbps = 4, 100 Mbps = 19.",
     q: "Which port becomes the root port on SW3?",
     options: ["The port toward SW1 (Path A) with cost 19", "The port toward SW2 (Path B) with cost 8", "Both ports, because the costs are within one hop", "The port toward SW2, because it has the higher speed on the first link only"], answer: [1],
     why: ["Path A costs 19, which is higher than Path B.", "Path B costs 4 + 4 = 8, lower than 19, so the port toward SW2 is the root port.", "A switch has exactly one root port per VLAN.", "STP adds up the cost of all links to the root, not just the first one."],
@@ -143,7 +143,7 @@
   fill({ id: "NA-023", domain: D, obj: ["11:2.5", "20:2.5"], difficulty: 1, format: "config", prompt: "SW1(config)#",
     q: "Enter the global configuration command that enables Rapid PVST+.",
     answer: ["spanning-tree mode rapid-pvst"],
-    explanation: "Cisco's implementation of 802.1w per VLAN is enabled with 'spanning-tree mode rapid-pvst'. The default on many Catalyst switches is PVST+ (802.1D per VLAN)." });
+    explanation: "Cisco's implementation of 802.1w per VLAN is enabled with 'spanning-tree mode rapid-pvst'. Older Catalyst switches default to PVST+ (802.1D per VLAN), while current Catalyst 9000 switches default to Rapid PVST+; the command is still required on the older platforms." });
 
   single({ id: "NA-024", domain: D, obj: ["11:2.5", "20:2.5"], difficulty: 2, format: "config",
     q: "Which command configures a switch so that it becomes the root bridge for VLAN 10 by automatically lowering its priority below the current root?",

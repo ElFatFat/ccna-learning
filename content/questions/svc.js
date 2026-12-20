@@ -17,11 +17,11 @@
     explanation: "With PAT (NAT overload) many inside local addresses are mapped to one inside global address, tracked by unique source port numbers.", related: ["g:PAT"] });
 
   single({ id: "SVC-003", domain: D, obj: ["11:4.1", "20:4.3", "20:2.4"], difficulty: 3, format: "troubleshooting",
-    exhibit: "R1# show running-config\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface GigabitEthernet0/1 overload\ninterface GigabitEthernet0/0\n ip address 192.168.1.1 255.255.255.0\n ip nat inside\ninterface GigabitEthernet0/1\n ip address 203.0.113.2 255.255.255.252\n\nR1# show ip nat statistics\nTotal active translations: 0\nOutside interfaces: none\nInside interfaces: GigabitEthernet0/0\nHits: 0  Misses: 14",
+    exhibit: "R1# show running-config\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface GigabitEthernet0/1 overload\ninterface GigabitEthernet0/0\n ip address 192.168.1.1 255.255.255.0\n ip nat inside\ninterface GigabitEthernet0/1\n ip address 203.0.113.2 255.255.255.252\n\nR1# show ip nat statistics\nTotal active translations: 0 (0 static, 0 dynamic; 0 extended)\nOutside interfaces:\nInside interfaces:\n  GigabitEthernet0/0\nHits: 0  Misses: 14",
     q: "No translations are created for LAN traffic. What is missing?",
     options: ["The ACL must deny the inside network", "'ip nat outside' on GigabitEthernet0/1", "A static default route to 192.168.1.1", "A NAT pool with at least two addresses"], answer: [1],
     why: ["The ACL must permit the addresses to translate, which it already does.", "The statistics show no outside interface; the router cannot decide that a packet crosses from inside to outside without it.", "A default route would point out toward the ISP, not to the inside address.", "PAT with the interface address needs no pool."],
-    explanation: "NAT needs inside and outside interface designations, a matching ACL or pool, and a translation rule. 'Outside interfaces: none' in the statistics is the clue.", related: ["l:ts-nat"] });
+    explanation: "NAT needs inside and outside interface designations, a matching ACL or pool, and a translation rule. The empty 'Outside interfaces:' list in the statistics is the clue.", related: ["l:ts-nat"] });
 
   fill({ id: "SVC-004", domain: D, obj: ["11:4.1", "20:4.3"], difficulty: 2, format: "config", prompt: "R1(config)#",
     q: "Enter the command that statically maps the inside host 192.168.1.10 to the inside global address 203.0.113.10.",
@@ -113,8 +113,8 @@
 
   order({ id: "SVC-018", domain: D, obj: ["11:4.8", "11:5.3"], difficulty: 2, format: "config",
     q: "Arrange these configuration steps for enabling SSH on a router in a logical working order.",
-    items: ["hostname R1 and ip domain-name lab.local", "crypto key generate rsa modulus 2048", "username admin secret <password>", "line vty 0 15: login local and transport input ssh"],
-    explanation: "Key generation needs a hostname and domain name to form the key name. A local user must exist before 'login local' can authenticate, then the VTY lines are restricted to SSH.", related: ["n:device-access-aaa"] });
+    items: ["hostname R1 and ip domain-name lab.local", "username admin secret <password>, then crypto key generate rsa modulus 2048", "line vty 0 15: login local and transport input ssh"],
+    explanation: "Key generation needs a hostname and domain name to form the key name. The local user and the keys must exist before the VTY lines use 'login local' and are restricted to SSH.", related: ["n:device-access-aaa"] });
 
   single({ id: "SVC-019", domain: D, obj: ["11:4.8", "20:2.4"], difficulty: 3, format: "troubleshooting",
     exhibit: "R1# show running-config | section line vty\nline vty 0 4\n login local\n transport input telnet\n\nR1# show ip ssh\nSSH Enabled - version 2.0\n\nadmin@pc:~$ ssh admin@10.0.0.1\nssh: connect to host 10.0.0.1 port 22: Connection refused",
