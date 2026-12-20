@@ -49,7 +49,7 @@ function ipv6() {
     const b = Array.from({ length: 6 }, () => ri(0, 255)); b[0] &= 0xfc; if (i % 3 === 0) b[0] |= 0x02;
     const mac = `${hex(b[0] << 8 | b[1])}.${hex(b[2] << 8 | b[3])}.${hex(b[4] << 8 | b[5])}`;
     const fl = (x) => x ^ 0x02;
-    const form = (arr) => [arr[0] << 8 | arr[1], arr[2] << 8 | arr[3], arr[4] << 8 | arr[5], arr[6] << 8 | arr[7]].map((x) => x.toString(16)).join(":");
+    const form = (arr) => [arr[0] << 8 | arr[1], arr[2] << 8 | arr[3], arr[4] << 8 | arr[5], arr[6] << 8 | arr[7]].map((x) => hex(x)).join(":");
     const c = form([fl(b[0]), b[1], b[2], 0xff, 0xfe, b[3], b[4], b[5]]);
     const w1 = form([b[0], b[1], b[2], 0xff, 0xfe, b[3], b[4], b[5]]);
     const w2 = form([fl(b[0]), b[1], b[2], b[3], b[4], b[5], 0xff, 0xfe]);
@@ -79,7 +79,7 @@ function ipv6() {
       q: `A site receives ${nm} IPv6 prefix and wants to create standard /64 LAN subnets. How many /64 subnets are available?`,
       correct: [fmt(n), `${64 - p} bits remain between /${p} and /64, so 2^${64 - p} = ${fmt(n)} subnets.`],
       wrong: [[fmt(n / 2), "One bit too few."], [fmt(n * 2), "One bit too many."], [fmt(64 - p), "That is the number of subnet bits, not the number of subnets."], [fmt(n * 4), "Two bits too many."]],
-      explanation: `Subnets = 2^(64 - prefix length) = 2^${64 - p} = ${fmt(n)}. LANs use /64 so SLAAC can work.` });
+      explanation: `Subnets = 2^(64 - prefix length) = 2^${64 - p} = ${fmt(n)}. LANs use /64 so SLAAC can work, so every extra prefix bit halves the number of LANs available.` });
   }
   // Well-known multicast
   const mc = [["FF02::1", "All nodes on the link"], ["FF02::2", "All routers on the link"], ["FF02::5", "All OSPFv3 routers"], ["FF02::6", "OSPFv3 designated routers"], ["FF02::a", "All EIGRP routers"], ["FF02::1:2", "All DHCPv6 relay agents and servers"], ["FF02::fb", "Multicast DNS (mDNS)"], ["FF02::d", "All PIM routers"]];
@@ -97,7 +97,7 @@ function routing() {
   const codes = [["O", 110], ["D", 90], ["S", 1], ["R", 120], ["B", 20]];
   // Longest prefix match
   for (let i = 0; i < 12; i++) {
-    const a = ri(1, 200), b = ri(0, 250), c = ri(0, 255);
+    const a = ri(1, 200), b = ri(0, 250), c = ri(1, 254);
     const base = `10.${a}.${b}`;
     const nhs = shuf(["192.0.2.1", "192.0.2.5", "198.51.100.2", "198.51.100.9", "203.0.113.1", "203.0.113.6"]);
     const routes = [

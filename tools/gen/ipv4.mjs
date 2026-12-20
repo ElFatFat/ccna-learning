@@ -89,7 +89,7 @@ export function run() {
       q: `The network ${base}/${b} is divided into equal /${n} subnets. How many subnets result and how many usable hosts does each have?`,
       correct: [`${fmt(s)} subnets, ${fmt(h)} hosts each`, `${n - b} borrowed bits give 2^${n - b} = ${fmt(s)} subnets; ${32 - n} host bits leave ${fmt(h)} usable hosts.`],
       wrong: [[`${fmt(s / 2)} subnets, ${fmt(h)} hosts each`, "One borrowed bit too few was counted."], [`${fmt(s)} subnets, ${fmt(h + 2)} hosts each`, "That forgets to subtract the network and broadcast addresses."], [`${fmt(s * 2)} subnets, ${fmt(h)} hosts each`, "One borrowed bit too many was counted."], [`${fmt(s)} subnets, ${fmt(h * 2 + 2)} hosts each`, "That uses one host bit too many."]],
-      explanation: `Subnets = 2^(new prefix - old prefix) = 2^${n - b} = ${fmt(s)}. Hosts = 2^(32 - ${n}) - 2 = ${fmt(h)}.` });
+      explanation: `Subnets = 2^(new prefix - old prefix) = 2^${n - b} = ${fmt(s)}. Hosts = 2^(32 - ${n}) - 2 = ${fmt(h)}. Borrowing ${n - b} bits multiplies the number of subnets by ${fmt(s)} and shrinks each one to ${fmt(h)} usable hosts.` });
   }
   // Next subnet
   for (const p of [20, 21, 22, 25, 26, 27, 28, 29, 19, 23]) {
@@ -139,6 +139,6 @@ export function run() {
     const v = parseInt(bin, 2);
     add({ type: "fill", domain: D, obj: ["11:1.6"], d: 1, fmt: "concept", prompt: "Decimal:", tags: ["binary"], related: REL,
       q: `Convert the binary octet ${bin} to decimal.`, answer: [String(v)],
-      explanation: `Add the place values of every 1-bit: ${bin.split("").map((b, i) => (b === "1" ? 2 ** (7 - i) : null)).filter((x) => x !== null).join(" + ")} = ${v}.` });
+      explanation: `Add the place values of every 1-bit: ${bin.split("").map((b, i) => (b === "1" ? 2 ** (7 - i) : null)).filter((x) => x !== null).join(" + ")} = ${v}. Each bit position has a fixed weight: 128, 64, 32, 16, 8, 4, 2, 1 from left to right.` });
   }
 }
