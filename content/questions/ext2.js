@@ -50,7 +50,7 @@
     "Spine-leaf is common in data centers. It provides consistent east-west latency and scales horizontally. It is a complementary topic and not a core campus requirement.");
   S("NF-052", ["11:1.2"], 3, "scenario", "A company wants to connect 6 sites over a WAN so that every site has a direct link to every other site. How many point-to-point links does a full mesh require?",
     ["6", "12", "30", "15"], [3],
-    ["That is the number of sites, not the links.", "That would be a ring-like count of 2n.", "That is n x (n-1) counted in both directions.", "A full mesh needs n(n-1)/2 = 6 x 5 / 2 = 15 links."],
+    ["That is the number of sites, not the links.", "That is 2n, two links per site; a full mesh needs five links at every site.", "That is n x (n-1) counted in both directions.", "A full mesh needs n(n-1)/2 = 6 x 5 / 2 = 15 links."],
     "Full mesh gives redundancy and direct paths but grows quickly in cost. Hub-and-spoke needs only n-1 links but concentrates traffic at the hub.");
   S("NF-053", ["11:1.2"], 1, "concept", "Which description best fits a typical SOHO network?",
     ["A spine-leaf fabric with redundant spines and leaf switches in a data center", "A single integrated device providing routing, switching, wireless and NAT toward the ISP", "A three-tier campus design with dedicated core and distribution routers", "A full-mesh MPLS WAN that joins several large data centers together"], [1],
@@ -88,7 +88,7 @@
     "Shared Ethernet uses CSMA/CD and is half duplex. Switched point-to-point links are full duplex and collision-free.");
   S("NF-061", ["11:1.3"], 3, "concept", "Which cabling supports 10GBASE-T over the full 100 m distance?",
     ["Cat 5", "Cat 5e", "Cat 6a", "Cat 3"], [2],
-    ["Cat 5 supports 100 Mbps.", "Cat 5e supports 1 Gbps and 10G only over very short distances.", "Cat 6a (augmented) supports 10G at 100 m.", "Cat 3 supports 10 Mbps."],
+    ["Cat 5 supports 100 Mbps.", "Cat 5e is specified for 1 Gbps at 100 m, not for 10GBASE-T.", "Cat 6a (augmented) supports 10G at 100 m.", "Cat 3 supports 10 Mbps."],
     "Category ratings: Cat 5e 1 Gbps, Cat 6 10 Gbps up to about 55 m, Cat 6a 10 Gbps up to 100 m.");
 
   /* 1.4 Interface issues */

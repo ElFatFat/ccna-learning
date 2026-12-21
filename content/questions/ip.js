@@ -138,8 +138,8 @@
   single({ id: "IP-022", domain: D, obj: ["11:3.4", "20:3.3"], difficulty: 2, format: "config",
     exhibit: "R1 interfaces:\n  Gi0/0  192.168.10.5/30\n  Gi0/1  192.168.10.65/26",
     q: "Which command enables OSPF in area 0 only on Gi0/0?",
-    options: ["network 192.168.10.0 0.0.0.255 area 0", "network 192.168.10.4 255.255.255.252 area 0", "network 192.168.10.4 0.0.0.3 area 1", "network 192.168.10.4 0.0.0.3 area 0"], answer: [3],
-    why: ["The /24 wildcard also matches Gi0/1 (192.168.10.65).", "The network command expects a wildcard mask, not a subnet mask.", "This enables the correct interface but in area 1, not area 0.", "The wildcard 0.0.0.3 matches 192.168.10.4-7, which contains only Gi0/0, and the area is correct."],
+    options: ["network 192.168.10.0 0.0.0.255 area 0", "network 192.168.10.0 0.0.0.3 area 0", "network 192.168.10.4 0.0.0.3 area 1", "network 192.168.10.4 0.0.0.3 area 0"], answer: [3],
+    why: ["The /24 wildcard also matches Gi0/1 (192.168.10.65).", "This range covers 192.168.10.0-3, which does not include Gi0/0 (192.168.10.5).", "This enables the correct interface but in area 1, not area 0.", "The wildcard 0.0.0.3 matches 192.168.10.4-7, which contains only Gi0/0, and the area is correct."],
     explanation: "An OSPF network statement enables OSPF on every interface whose IP address falls inside the range given by network address plus wildcard mask." });
 
   single({ id: "IP-023", domain: D, obj: ["11:3.4", "20:3.3", "20:2.4"], difficulty: 3, format: "troubleshooting",
@@ -183,7 +183,7 @@
 
   fill({ id: "IP-029", domain: "20:3", obj: ["20:3.3"], difficulty: 2, format: "config", prompt: "R1(config-if)#",
     q: "Enter the interface command that enables OSPFv3 process 1 for IPv6 in area 0 on this interface.",
-    answer: ["ipv6 ospf 1 area 0"],
+    answer: ["ipv6 ospf 1 area 0", "ipv6 ospf 1 area 0.0.0.0", "ospfv3 1 ipv6 area 0", "ospfv3 1 ipv6 area 0.0.0.0"],
     explanation: "OSPFv3 is activated per interface instead of through network statements. The process itself is created with 'ipv6 router ospf 1' (or the address-family model in newer IOS XE)." });
 
   single({ id: "IP-030", domain: D, obj: ["11:3.5", "20:3.4"], difficulty: 1, format: "concept",
@@ -202,7 +202,7 @@
   single({ id: "IP-032", domain: D, obj: ["11:3.5", "20:3.4"], difficulty: 2, format: "concept",
     q: "Which statement about VRRP is correct?",
     options: ["It is a Cisco-proprietary protocol", "It is an open standard using master and backup roles", "It requires preemption to be enabled manually", "It can only be used on Layer 2 switches"], answer: [1],
-    why: ["HSRP is Cisco-proprietary; VRRP is defined by the IETF (RFC 5798).", "VRRP is standardized and elects a master router and one or more backup routers.", "VRRP preempts by default, unlike HSRP.", "VRRP runs on routers and Layer 3 switches."],
+    why: ["HSRP is Cisco-proprietary; VRRP is defined by the IETF (RFC 9568).", "VRRP is standardized and elects a master router and one or more backup routers.", "VRRP preempts by default, unlike HSRP.", "VRRP runs on routers and Layer 3 switches."],
     explanation: "VRRP and HSRP provide similar functions: virtual IP, priority-based election. Differences include terminology (master/backup vs active/standby), standardization and default preemption.", related: ["g:VRRP", "g:HSRP"] });
 
   single({ id: "IP-033", domain: D, obj: ["11:3.5", "20:3.4"], difficulty: 2, format: "topology",

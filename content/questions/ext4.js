@@ -73,8 +73,8 @@
     ["Mismatched timers prevent adjacency.", "The process ID is locally significant.", "Neighbors must be in the same area on the link.", "Router IDs must be unique, not identical.", "Costs may differ."],
     "Other requirements: same subnet and mask, same authentication, same MTU (for full adjacency), compatible network type and stub flags.");
   P("IP-059", ["11:3.4", "20:3.3"], 2, "config", "Which network statement enables OSPF on interfaces in 10.1.1.0/24 in area 0?",
-    ["network 10.1.1.0 0.0.0.255 area 0", "network 10.1.1.0 255.255.255.0 area 0", "network 10.1.1.0/24 area 0", "network 10.1.1.0 area 0 mask 0.0.0.255"], [0],
-    ["OSPF network statements use wildcard masks.", "A subnet mask is not accepted as a wildcard here.", "CIDR notation is not accepted.", "This is not valid IOS syntax."],
+    ["network 10.1.1.0 0.0.0.255 area 0", "network 10.1.1.0 0.0.0.0 area 0", "network 10.1.1.0/24 area 0", "network 10.1.1.0 area 0 mask 0.0.0.255"], [0],
+    ["OSPF network statements use wildcard masks.", "A 0.0.0.0 wildcard matches only an interface whose address is exactly 10.1.1.0.", "CIDR notation is not accepted.", "This is not valid IOS syntax."],
     "Any interface whose address falls inside the specified range is enabled in the area. Alternatively use 'ip ospf 1 area 0' on the interface.");
   P("IP-060", ["11:3.4", "20:3.3"], 2, "config", "What does 'passive-interface GigabitEthernet0/2' do under the OSPF process?",
     ["Stops the interface from sending Hellos, but still advertises its network", "Removes the network from OSPF so it is no longer advertised", "Shuts the interface down administratively", "Raises the interface cost to the maximum value"], [0],
@@ -112,7 +112,7 @@
     "Hosts keep one default gateway (the virtual IP). If the active router fails, the standby takes over the virtual IP and MAC.");
   P("IP-069", ["11:3.5", "20:3.4"], 2, "concept", "Which FHRP is an open standard defined by the IETF?",
     ["HSRP", "VRRP", "GLBP", "DTP"], [1],
-    ["HSRP is Cisco proprietary.", "VRRP is defined in RFC 5798.", "GLBP is Cisco proprietary.", "DTP is a trunking protocol."],
+    ["HSRP is Cisco proprietary.", "VRRP is defined in RFC 9568.", "GLBP is Cisco proprietary.", "DTP is a trunking protocol."],
     "HSRP and GLBP are Cisco proprietary; VRRP is open and available on multi-vendor networks.");
   P("IP-070", ["11:3.5", "20:3.4"], 2, "concept", "Which FHRP can load balance traffic across several gateways within a single group by giving different virtual MACs to clients?",
     ["HSRP", "VRRP", "GLBP", "ICMP redirect"], [2],
@@ -262,7 +262,7 @@
     "Weighted Random Early Detection avoids global synchronization and favors higher-priority classes.");
   /* ---------- 4.8 SSH ---------- */
   fill({ id: "SVC-061", domain: "11:4", obj: ["11:4.8"], difficulty: 1, format: "config", prompt: "R1(config)#",
-    q: "Enter the command that generates the RSA keys needed for SSH (accept the default prompts).", answer: ["crypto key generate rsa", "crypto key generate rsa modulus 2048", "cry key gen rsa"],
+    q: "Enter the command that generates the RSA keys needed for SSH (accept the default prompts).", answer: ["crypto key generate rsa", "crypto key generate rsa modulus 2048", "crypto key generate rsa modulus 3072", "crypto key generate rsa modulus 4096", "crypto key generate rsa general-keys", "crypto key generate rsa general-keys modulus 2048", "crypto key generate rsa general-keys modulus 4096"],
     explanation: "SSH needs a hostname, a domain name and RSA keys. A modulus of at least 2048 bits is recommended; SSHv2 requires at least 768." });
   V("SVC-062", ["11:4.8"], 2, "config", "Which command forces the router to accept only SSH version 2?",
     ["ip ssh version 2", "ssh only 2", "transport input ssh2", "crypto ssh 2"], [0],

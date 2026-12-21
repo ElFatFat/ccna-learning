@@ -1,18 +1,7 @@
 // Structural + consistency validation of all content. Usage: node tools/validate.mjs
-import fs from "node:fs";
-import path from "node:path";
-import vm from "node:vm";
-import { fileURLToPath } from "node:url";
+import { loadContent } from "./load.mjs";
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ctx = { window: {} }; ctx.window.window = ctx.window; vm.createContext(ctx);
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const files = [...html.matchAll(/<script src="(content\/[^"]+)"/g)].map((m) => m[1]);
-for (const f of files) {
-  if (!fs.existsSync(path.join(root, f))) { console.log("MISSING content file (skipped):", f); continue; }
-  vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
-}
-const C = ctx.window.CCNA;
+const C = loadContent();
 const errs = [], warns = [];
 const E = (id, m) => errs.push(`${id}: ${m}`), W = (id, m) => warns.push(`${id}: ${m}`);
 
@@ -60,6 +49,7 @@ for (const q of C.questions) {
   }
   if (q.type === "order" && (!q.items || q.items.length < 3)) E(id, "order needs >=3 items");
   if (q.type === "fill" && (!Array.isArray(q.answer) || !q.answer.length || typeof q.answer[0] !== "string")) E(id, "fill needs string answers");
+  if (q.id.startsWith("CALC-")) E(id, "calculation drills are generated live, see content/gen");
   (q.related || []).forEach((r) => { const [k, v] = [r.slice(0, 2), r.slice(2)]; if (k === "g:" && !glossIds.has(v)) E(id, "unknown glossary ref " + v); else if (k === "n:" && !noteIds.has(v)) E(id, "unknown note ref " + v); else if (k === "l:" && !labIds.has(v)) E(id, "unknown lab ref " + v); else if (!["g:", "n:", "l:"].includes(k)) E(id, "bad related ref " + r); });
 }
 
@@ -80,6 +70,10 @@ for (const g of C.glossary) { ["acr", "full", "def"].forEach((k) => { if (!g[k])
 if (new Set(C.glossary.map((g) => g.acr)).size !== C.glossary.length) E("glossary", "duplicate acronym");
 for (const n of C.notes) { ["id", "title", "html"].forEach((k) => { if (!n[k]) E("note:" + n.id, "missing " + k); }); (n.obj || []).forEach((o) => !objSet.has(o) && E("note:" + n.id, "unknown objective " + o)); }
 for (const l of C.labs) { ["id", "title", "objective", "topology", "devices", "tasks", "expected", "verify", "solution", "explanation", "mistakes", "pt"].forEach((k) => { if (!l[k] || (Array.isArray(l[k]) && !l[k].length)) E("lab:" + l.id, "missing " + k); }); (l.obj || []).forEach((o) => !objSet.has(o) && E("lab:" + l.id, "unknown objective " + o)); }
+
+// live skills
+for (const f of C.gen.list) { const id = "skill:" + f.id; if (!f.name || !f.group || !f.fmt && !formats.includes(f.fmt)) E(id, "missing name, group or format"); if (!domSet.has(f.domain) || !f.obj.length || f.obj.some((o) => !objSet.has(o))) E(id, "bad domain or objective"); if (!f.obj.some((o) => o.startsWith(f.domain + "."))) E(id, "domain matches none of its objectives"); (f.related || []).forEach((r) => { if (!noteIds.has(r.slice(2))) E(id, "unknown note " + r); }); }
+console.log(`Live skills: ${C.gen.list.length} (unlimited variants; test them with: node tools/fuzz.mjs)`);
 
 // coverage
 console.log(`Questions: ${C.questions.length}  Glossary: ${C.glossary.length}  Notes: ${C.notes.length}  Labs: ${C.labs.length}`);

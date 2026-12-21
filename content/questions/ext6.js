@@ -37,11 +37,11 @@
     ["SW2 shows static access mode and no trunking status, which breaks multi-VLAN transport.", "A matching native VLAN is correct.", "Allowing VLANs is correct.", "Forwarding is the desired state."],
     "Compare 'show interfaces trunk' on both ends and align the mode, encapsulation and allowed VLANs.",
     { exhibit: "SW1# show interfaces gi0/1 switchport\nOperational Mode: trunk\n\nSW2# show interfaces gi0/1 switchport\nAdministrative Mode: static access\nOperational Mode: static access" });
-  A("NA-089", ["11:2.1", "11:2.2"], 3, "troubleshooting", "Hosts in VLAN 20 cannot reach their gateway 192.168.20.1 on R1 (router-on-a-stick), while VLAN 10 works. What is missing?",
-    ["encapsulation dot1Q 20 on subinterface Gi0/0.20", "A native VLAN on Gi0/0.10", "ip routing on the switch", "A DHCP relay on the physical interface"], [0],
-    ["The subinterface must be told which VLAN tag to use.", "VLAN 10 already works.", "The router performs the routing in this design.", "Relay is for DHCP, not gateway reachability."],
-    "Each subinterface needs the 'encapsulation dot1Q <vlan>' command and an IP address in that VLAN's subnet.",
-    { exhibit: "interface GigabitEthernet0/0.10\n encapsulation dot1Q 10\n ip address 192.168.10.1 255.255.255.0\ninterface GigabitEthernet0/0.20\n ip address 192.168.20.1 255.255.255.0" });
+  A("NA-089", ["11:2.1", "11:2.2"], 3, "troubleshooting", "Hosts in VLAN 20 cannot reach their gateway 192.168.20.1 on R1 (router-on-a-stick), while VLAN 10 works. What must be corrected?",
+    ["The VLAN ID in the encapsulation command of Gi0/0.20", "A native VLAN on Gi0/0.10", "ip routing on the switch", "A DHCP relay on the physical interface"], [0],
+    ["The subinterface is numbered .20 but its tag is 200; only the dot1Q ID decides which VLAN it serves.", "VLAN 10 already works.", "The router performs the routing in this design.", "Relay is for DHCP, not gateway reachability."],
+    "The number after the dot is only a label. 'encapsulation dot1Q 20' must match the VLAN tag used on the trunk, and it has to be entered before the IP address.",
+    { exhibit: "interface GigabitEthernet0/0.10\n encapsulation dot1Q 10\n ip address 192.168.10.1 255.255.255.0\ninterface GigabitEthernet0/0.20\n encapsulation dot1Q 200\n ip address 192.168.20.1 255.255.255.0" });
   R("IP-078", ["11:3.4", "20:3.3"], 3, "scenario", "On a broadcast segment R1 is the DR. A new router R4 with OSPF priority 255 joins later. What happens?",
     ["R4 immediately replaces R1 as the DR", "R1 stays the DR, because the election is not preemptive", "R1 and R4 share the DR role", "R4 becomes BDR and R1 is removed"], [1],
     ["That would require preemption, which OSPF does not do.", "An existing DR remains until it fails or OSPF is restarted on the segment.", "A segment has one DR.", "The BDR is not replaced this way."],
