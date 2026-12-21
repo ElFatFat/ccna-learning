@@ -1,4 +1,4 @@
-/* Quick term tools: pick the closest definition, or the level a term belongs to. Short rounds, no clock.
+/* Quick term tools: pick the closest definition, the name of the data at a layer, or the level a term belongs to. Short rounds, no clock.
  * Results are kept apart from mastery and the review plan: load().terms["def:ACL"] = last results, newest at the end. */
 (function () {
   const C = window.CCNA, U = C.util, S = C.study, esc = U.esc, $ = U.$;
@@ -10,12 +10,14 @@
     const same = U.shuffle(Object.keys(C.shortDefs).filter((k) => k !== acr && C.shortDefs[k].group === C.shortDefs[acr].group)), near = same.filter((k) => gloss[acr].related.includes(k) || gloss[k].related.includes(acr)).slice(0, 2);
     return U.shuffle([acr, ...[...near, ...same.filter((k) => !near.includes(k))].slice(0, 3)]).map((k) => ({ id: k, html: esc(C.shortDefs[k].text), miss: "This is " + esc(k) }));
   };
-  const levelOptions = C.levels.map((l) => ({ id: l.id, html: `<b>${l.unit}</b>${l.fr !== l.unit.toLowerCase() ? ` <span class="hint">(${l.fr})</span>` : ""}<span class="why">${l.layer}</span>` }));
+  const unitName = (l) => `<b>${l.unit}</b>${l.fr !== l.unit.toLowerCase() ? ` <span class="hint">(${l.fr})</span>` : ""}`;
+  const levelOptions = C.levels.map((l) => ({ id: l.id, html: `${unitName(l)}<span class="why">${l.layer}</span>` })), unitOptions = C.levels.map((l) => ({ id: l.id, html: unitName(l) })), layerOptions = C.levels.map((l) => ({ id: l.id, html: l.layer }));
+  const levelNote = (x) => { const l = C.levels.find((v) => v.id === x.answer); return `<b>${l.unit}: ${l.layer}</b><br>${esc(x.why)}`; };
   const TOOLS = {
-    def: { name: "Definitions", text: "See a term, pick the closest definition.", ask: "Which definition is the closest?", items: Object.keys(C.shortDefs).map((k) => ({ id: k, answer: k })), options: (x) => defOptions(x.id),
+    def: { name: "Definitions", text: "See a term, pick the closest definition.", ask: () => "Which definition is the closest?", items: Object.keys(C.shortDefs).map((k) => ({ id: k, answer: k })), options: (x) => defOptions(x.id),
       note: (x) => { const g = gloss[x.id]; return `<b>${esc(g.full)}</b>${g.fr ? ` <span class="hint">FR : ${esc(g.fr)}</span>` : ""}<br>${esc(g.def)} <a href="#/glossary/${encodeURIComponent(x.id)}">Glossary</a>`; } },
-    level: { name: "Levels", text: "Sort terms into data, segment, packet, frame or bits.", ask: "At which level does it belong?", items: C.layerTerms.map((t) => ({ id: t.term, answer: t.level, why: t.why })), options: () => levelOptions,
-      note: (x) => { const l = C.levels.find((v) => v.id === x.answer); return `<b>${l.unit}: ${l.layer}</b><br>${esc(x.why)}`; } },
+    unit: { name: "Data units", text: "Name the data that travels at each layer: segment, packet, frame...", ask: (x) => (x.ask === "unit" ? "What is the data called here?" : "At which layer does this unit travel?"), items: C.unitTerms.map((t) => ({ id: t.term, answer: t.level, why: t.why, ask: t.ask })), options: (x) => (x.ask === "unit" ? unitOptions : layerOptions), note: levelNote },
+    level: { name: "Levels", text: "Sort terms into data, segment, packet, frame or bits.", ask: () => "At which level does it belong?", items: C.layerTerms.map((t) => ({ id: t.term, answer: t.level, why: t.why })), options: () => levelOptions, note: levelNote },
   };
   const hist = (tool, id) => U.load().terms[tool + ":" + id] || "";
   P.known = (tool) => TOOLS[tool].items.filter((x) => /11$/.test(hist(tool, x.id))).length; // right in the last two rounds it appeared in
@@ -37,7 +39,7 @@
   const show = () => {
     const t = TOOLS[run.tool], { x, retry } = run.q[run.i]; run.lock = false; run.opts = t.options(x);
     C.app().innerHTML = `<div class="terms"><div class="shead"><button class="btn ghost" id="t-end">Stop</button><div class="sprog"><div class="stitle">${t.name}${retry ? " · second try" : ""}</div><div class="bar"><i style="width:${U.pct(run.i, run.q.length)}%"></i></div></div><div class="scount">${run.i + 1}/${run.q.length}</div></div>
-      <h1 class="term" tabindex="-1">${esc(x.id)}</h1><p class="hint">${t.ask}</p>
+      <h1 class="term" tabindex="-1">${esc(x.id)}</h1><p class="hint">${t.ask(x)}</p>
       <div>${run.opts.map((o, i) => `<button class="opt" data-t="${esc(o.id)}"><span class="mark" aria-hidden="true">${i + 1}</span><span class="otxt">${o.html}</span></button>`).join("")}</div><div id="t-fb" role="status"></div></div>`;
     $("#t-end").onclick = end; U.$$("[data-t]").forEach((b, i) => (b.onclick = () => answer(b, run.opts[i]))); $(".term").focus({ preventScroll: true }); window.scrollTo(0, 0);
   };
@@ -58,9 +60,9 @@
   };
   P.key = (e) => { if (!run || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^[1-5]$/.test(e.key) || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const b = U.$$("[data-t]")[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } };
   const end = () => {
-    const r = run; if (!r) return; P.stop(); const t = TOOLS[r.tool], n = r.q.slice(0, r.done || 0).filter((x) => !x.retry).length, other = r.tool === "def" ? "level" : "def";
+    const r = run; if (!r) return; P.stop(); const t = TOOLS[r.tool], n = r.q.slice(0, r.done || 0).filter((x) => !x.retry).length, others = Object.keys(TOOLS).filter((k) => k !== r.tool);
     C.app().innerHTML = `<h1>${t.name}</h1><div class="card result"><div class="big">${r.ok}/${n}</div><div><b>${n ? (r.miss.length ? "right on the first try" : "No mistakes") : "No term was answered"}</b><br><span class="hint">${P.known(r.tool)} of ${P.total(r.tool)} terms known</span></div></div>
-      <div class="row"><button class="btn" id="t-again">New round</button><a class="btn sec" href="#/terms/${other}">${TOOLS[other].name}</a><a class="btn sec" href="#/">Home</a></div>
+      <div class="row"><button class="btn" id="t-again">New round</button>${others.map((k) => `<a class="btn sec" href="#/terms/${k}">${TOOLS[k].name}</a>`).join("")}<a class="btn sec" href="#/">Home</a></div>
       ${r.miss.length ? `<h2>To remember</h2>${r.miss.map((x) => `<div class="card"><h3>${esc(x.id)}</h3><p>${t.note(x)}</p></div>`).join("")}` : ""}`;
     $("#t-again").onclick = () => P.play(r.tool); $("#t-again").focus({ preventScroll: true }); window.scrollTo(0, 0);
   };

@@ -175,5 +175,15 @@
       "Electromagnetic interference": "Outside noise that disturbs the signal on a copper cable.",
     },
   };
+  // Data units: from a layer (or an encapsulation step) to the name of its data, and back ("layer" asks for the layer).
+  const unit = (level, why, ...terms) => terms.map((term) => ({ term, level, why, ask: "unit" }));
+  C.unitTerms = [
+    ...unit("data", "The upper layers simply call it data.", "Application layer", "Layer 7"),
+    ...unit("segment", "TCP cuts the data into segments. With UDP, the unit is usually called a datagram.", "Transport layer", "Layer 4", "Data + TCP header"),
+    ...unit("packet", "The IP header, with the source and destination IP addresses, makes it a packet.", "Network layer", "Layer 3", "Segment + IP header"),
+    ...unit("frame", "The Ethernet header and trailer, with the MAC addresses and the FCS, make it a frame.", "Data link layer", "Layer 2", "Packet + Ethernet header and trailer"),
+    ...unit("bits", "The physical layer only sends ones and zeros, as electrical, light or radio signals.", "Physical layer", "Layer 1", "Signals on the cable"),
+    ...C.levels.map((l) => ({ term: l.unit, level: l.id, why: "From top to bottom: data, segment, packet, frame, bits.", ask: "layer" })),
+  ];
   C.layerTerms = Object.entries(T).flatMap(([level, o]) => Object.entries(o).map(([term, why]) => ({ term, level, why })));
 })();

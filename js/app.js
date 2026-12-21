@@ -35,7 +35,8 @@
         <a class="card act" href="#/daily"><h2>Daily challenge</h2><p>${dl ? `Done: ${dl.c} of ${dl.n}. A new one tomorrow.` : "Eight questions, one attempt, new every day."}</p></a>
         <a class="card act" href="#/sprint"><h2>Sprint</h2><p>90 seconds of subnetting, ports or IPv6 against your best score.</p></a>
         <a class="card act" href="#/terms/def"><h2>Definitions</h2><p>Ten terms: pick the closest definition. ${C.terms.known("def")} of ${C.terms.total("def")} known.</p></a>
-        <a class="card act" href="#/terms/level"><h2>Levels</h2><p>Data, segment, packet, frame or bits? ${C.terms.known("level")} of ${C.terms.total("level")} known.</p></a>
+        <a class="card act" href="#/terms/unit"><h2>Data units</h2><p>Segment, packet, frame: name the data at each layer. ${C.terms.known("unit")} of ${C.terms.total("unit")} known.</p></a>
+        <a class="card act" href="#/terms/level"><h2>Levels</h2><p>Hub, TTL, VLAN: at which layer do they belong? ${C.terms.known("level")} of ${C.terms.total("level")} known.</p></a>
         <a class="card act" href="#/skills"><h2>Skills</h2><p>${G.inBp(bp).length} skills with unlimited generated questions.</p></a>
         <a class="card act" href="#/practice"><h2>Practice</h2><p>Choose a domain, topic, difficulty or format.</p></a>
         <a class="card act" href="#/exam"><h2>Mock exam</h2><p>Timed and weighted like the real exam, no feedback until the end.</p></a>

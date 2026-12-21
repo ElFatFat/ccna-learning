@@ -74,8 +74,9 @@ const groups = {}; for (const [k, d] of Object.entries(C.shortDefs)) { if (!glos
 for (const [k, n] of Object.entries(groups)) if (n < 4) E("term group:" + k, "needs at least 4 terms");
 if (new Set(Object.values(C.shortDefs).map((d) => d.text)).size !== Object.keys(C.shortDefs).length) E("terms", "duplicate short definition");
 if (new Set(C.layerTerms.map((t) => t.term)).size !== C.layerTerms.length) E("levels", "duplicate term");
-for (const t of C.layerTerms) if (!C.levels.some((l) => l.id === t.level) || !t.why) E("level:" + t.term, "bad level or no explanation");
-console.log(`Term tools: ${Object.keys(C.shortDefs).length} short definitions, ${C.layerTerms.length} terms with a level`);
+if (new Set(C.unitTerms.map((t) => t.term)).size !== C.unitTerms.length) E("units", "duplicate term");
+for (const t of [...C.layerTerms, ...C.unitTerms]) if (!C.levels.some((l) => l.id === t.level) || !t.why) E("level:" + t.term, "bad level or no explanation");
+console.log(`Term tools: ${Object.keys(C.shortDefs).length} short definitions, ${C.layerTerms.length} terms with a level, ${C.unitTerms.length} data unit prompts`);
 for (const n of C.notes) { ["id", "title", "html"].forEach((k) => { if (!n[k]) E("note:" + n.id, "missing " + k); }); (n.obj || []).forEach((o) => !objSet.has(o) && E("note:" + n.id, "unknown objective " + o)); }
 for (const l of C.labs) { ["id", "title", "objective", "topology", "devices", "tasks", "expected", "verify", "solution", "explanation", "mistakes", "pt"].forEach((k) => { if (!l[k] || (Array.isArray(l[k]) && !l[k].length)) E("lab:" + l.id, "missing " + k); }); (l.obj || []).forEach((o) => !objSet.has(o) && E("lab:" + l.id, "unknown objective " + o)); }
 
