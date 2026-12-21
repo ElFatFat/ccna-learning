@@ -71,6 +71,9 @@ select{min-height:44px;width:100%;padding:.4rem .5rem;border:1px solid var(--bd)
 /* sprint */
 .sprint.ready{text-align:center;padding:12vh 0}.sprint.ready .btn{min-width:180px;min-height:54px;margin:1rem 0}.spscore{display:flex;align-items:baseline;gap:.8rem}.spscore b{font-size:2.2rem;line-height:1.1}#sp-t{font-size:1.3rem;font-weight:700;min-width:2ch;color:var(--tx)}.sprint .qtext{font-size:1.2rem;min-height:3.2em}.sprint .exhibit{max-height:32vh}.spopts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.spopts .opt{margin:0;min-height:62px;align-items:center}
 
+/* terms */
+.term{font-size:2rem;margin:.6rem 0 0}.yes{color:var(--ok)}.nope{color:var(--no)}.terms .main{width:100%;min-height:48px}
+
 /* forms, dialogs, reference */
 .form label{display:block;margin:.6rem 0;font-weight:550}.form label select{margin-top:.25rem;font-weight:400}.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 1rem}.chk{display:flex!important;gap:.7rem;align-items:flex-start}.chk input{width:20px;height:20px;margin:.15rem 0;accent-color:var(--pri)}.chk .hint{font-weight:400}
 .choice{border:0;padding:0;margin:0 0 1rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}.choice legend{font-weight:550;margin-bottom:.4rem}.choice label{margin:0;font-weight:400}.choice input{position:absolute;opacity:0}.choice span{display:block;text-align:center;border:1.5px solid var(--bd);border-radius:10px;padding:.7rem .4rem;cursor:pointer;font-size:.9rem}.choice b{font-size:1.4rem}.choice input:checked+span{border-color:var(--pri);background:var(--pri2)}.choice input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}

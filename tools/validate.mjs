@@ -68,6 +68,14 @@ const exp = opt.length ? 1 / 4 : 0;
 // Other checks
 for (const g of C.glossary) { ["acr", "full", "def"].forEach((k) => { if (!g[k]) E("glossary:" + g.acr, "missing " + k); }); (g.related || []).forEach((r) => { if (!glossIds.has(r)) W("glossary:" + g.acr, "related entry not in glossary: " + r); }); }
 if (new Set(C.glossary.map((g) => g.acr)).size !== C.glossary.length) E("glossary", "duplicate acronym");
+// quick term tools
+for (const g of C.glossary) { const d = C.shortDefs[g.acr]; if (!d) { E("term:" + g.acr, "no short definition in content/terms.js"); continue; } if (d.text.length > 90) E("term:" + g.acr, "short definition over 90 characters"); if (g.acr.split(" ").some((w) => d.text.toLowerCase().split(/[^a-z0-9+/-]+/).includes(w.toLowerCase()))) E("term:" + g.acr, "short definition contains the term"); }
+const groups = {}; for (const [k, d] of Object.entries(C.shortDefs)) { if (!glossIds.has(k)) E("term:" + k, "not in the glossary"); groups[d.group] = (groups[d.group] || 0) + 1; }
+for (const [k, n] of Object.entries(groups)) if (n < 4) E("term group:" + k, "needs at least 4 terms");
+if (new Set(Object.values(C.shortDefs).map((d) => d.text)).size !== Object.keys(C.shortDefs).length) E("terms", "duplicate short definition");
+if (new Set(C.layerTerms.map((t) => t.term)).size !== C.layerTerms.length) E("levels", "duplicate term");
+for (const t of C.layerTerms) if (!C.levels.some((l) => l.id === t.level) || !t.why) E("level:" + t.term, "bad level or no explanation");
+console.log(`Term tools: ${Object.keys(C.shortDefs).length} short definitions, ${C.layerTerms.length} terms with a level`);
 for (const n of C.notes) { ["id", "title", "html"].forEach((k) => { if (!n[k]) E("note:" + n.id, "missing " + k); }); (n.obj || []).forEach((o) => !objSet.has(o) && E("note:" + n.id, "unknown objective " + o)); }
 for (const l of C.labs) { ["id", "title", "objective", "topology", "devices", "tasks", "expected", "verify", "solution", "explanation", "mistakes", "pt"].forEach((k) => { if (!l[k] || (Array.isArray(l[k]) && !l[k].length)) E("lab:" + l.id, "missing " + k); }); (l.obj || []).forEach((o) => !objSet.has(o) && E("lab:" + l.id, "unknown objective " + o)); }
 

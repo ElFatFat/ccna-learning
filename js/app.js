@@ -8,15 +8,15 @@
   // ---------- router ----------
   const routes = [];
   const route = (re, fn) => routes.push([re, fn]);
-  const TAB = { "": "", session: "play", play: "play", drill: "skills", skills: "skills", exam: "exam", sprint: "sprint", more: "more", learn: "practice", practice: "practice", review: "", daily: "", labs: "labs", lab: "labs", notes: "notes", note: "notes", glossary: "glossary", progress: "progress", syllabus: "progress" };
+  const TAB = { "": "", session: "play", play: "play", drill: "skills", skills: "skills", exam: "exam", sprint: "sprint", terms: "terms", more: "more", learn: "practice", practice: "practice", review: "", daily: "", labs: "labs", lab: "labs", notes: "notes", note: "notes", glossary: "glossary", progress: "progress", syllabus: "progress" };
   function nav() {
     let hash = location.hash.replace(/^#\/?/, ""); try { decodeURIComponent(hash); } catch (e) { hash = ""; }
-    const first = hash.split("/")[0]; if (first !== "session") X.pause(); if (first !== "sprint") C.sprint.stop();
-    document.body.classList.toggle("focus", first === "session" || /^sprint\/./.test(hash));
+    const first = hash.split("/")[0]; if (first !== "session") X.pause(); if (first !== "sprint") C.sprint.stop(); C.terms.stop();
+    document.body.classList.toggle("focus", first === "session" || /^(sprint|terms)\/./.test(hash));
     for (const [re, fn] of routes) { const m = hash.match(re); if (m) { window.scrollTo(0, 0); fn(...m.slice(1).map((x) => (x == null ? "" : decodeURIComponent(x)))); break; } }
     const tab = TAB[first] === undefined ? "more" : TAB[first];
     U.$$("[data-tab]").forEach((a) => { const on = a.dataset.tab === tab || (a.dataset.tab === "more" && a.closest(".tabs") && !["", "play", "skills", "exam"].includes(tab)); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    if (first !== "session" && first !== "sprint") { const h = $("h1", app()); if (h && nav.ready) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } nav.ready = true;
+    if (first !== "session" && first !== "sprint" && !/^terms\/./.test(hash)) { const h = $("h1", app()); if (h && nav.ready) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } nav.ready = true;
   }
   const go = (C.go = (h) => { if (location.hash === h || (h === "#/" && !location.hash)) nav(); else location.hash = h; });
 
@@ -34,6 +34,8 @@
         <a class="card act ${due ? "hot" : ""}" href="#/review"><h2>Review${due ? ` <span class="count">${due > 99 ? "99+" : due}</span>` : ""}</h2><p>${due ? "Due today. Missed skills return as new questions." : "Nothing due. Answers come back here when it is time."}</p></a>
         <a class="card act" href="#/daily"><h2>Daily challenge</h2><p>${dl ? `Done: ${dl.c} of ${dl.n}. A new one tomorrow.` : "Eight questions, one attempt, new every day."}</p></a>
         <a class="card act" href="#/sprint"><h2>Sprint</h2><p>90 seconds of subnetting, ports or IPv6 against your best score.</p></a>
+        <a class="card act" href="#/terms/def"><h2>Definitions</h2><p>Ten terms: pick the closest definition. ${C.terms.known("def")} of ${C.terms.total("def")} known.</p></a>
+        <a class="card act" href="#/terms/level"><h2>Levels</h2><p>Data, segment, packet, frame or bits? ${C.terms.known("level")} of ${C.terms.total("level")} known.</p></a>
         <a class="card act" href="#/skills"><h2>Skills</h2><p>${G.inBp(bp).length} skills with unlimited generated questions.</p></a>
         <a class="card act" href="#/practice"><h2>Practice</h2><p>Choose a domain, topic, difficulty or format.</p></a>
         <a class="card act" href="#/exam"><h2>Mock exam</h2><p>Timed and weighted like the real exam, no feedback until the end.</p></a>
@@ -65,6 +67,10 @@
   // ---------- sprint ----------
   route(/^sprint$/, () => C.sprint.menu());
   route(/^sprint\/(\w+)$/, (id) => C.sprint.play(id));
+
+  // ---------- terms ----------
+  route(/^terms$/, () => C.terms.menu());
+  route(/^terms\/(\w+)$/, (tool) => C.terms.play(tool));
 
   // ---------- setup screens ----------
   const setup = (mode, pre) => {
@@ -124,7 +130,7 @@
 
   // ---------- more: reference, settings, data ----------
   route(/^more$/, () => {
-    const st = U.load().settings, L = [["#/sprint", "Sprint"], ["#/practice", "Practice"], ["#/labs", "Labs"], ["#/notes", "Notes"], ["#/glossary", "Glossary"], ["#/progress", "Progress"], ["#/syllabus", "Exam topics"]];
+    const st = U.load().settings, L = [["#/sprint", "Sprint"], ["#/terms", "Terms"], ["#/practice", "Practice"], ["#/labs", "Labs"], ["#/notes", "Notes"], ["#/glossary", "Glossary"], ["#/progress", "Progress"], ["#/syllabus", "Exam topics"]];
     app().innerHTML = `<h1>More</h1><form id="m-s" role="search"><input id="m-q" class="search" type="search" placeholder="Search questions, commands, glossary" aria-label="Search"></form><div class="grid2 links">${L.map((l) => `<a class="card act" href="${l[0]}">${l[1]}</a>`).join("")}</div>
       <h2>Settings</h2><div class="card form"><label>Exam version<select id="m-bp">${Object.values(C.blueprints).map((b) => `<option value="${b.id}" ${b.id === st.bp ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select></label>
         <label>Daily goal<select id="m-goal">${[10, 20, 30, 50, 80].map((n) => `<option ${n === st.goal ? "selected" : ""} value="${n}">${n} questions</option>`).join("")}</select></label>
@@ -187,7 +193,7 @@
 
   // ---------- glossary ----------
   route(/^glossary(?:\/(.*))?$/, (focus) => {
-    app().innerHTML = `<h1>Technical glossary</h1><input id="g-f" class="search" placeholder="Filter by acronym, name or definition…" value="${esc(focus || "")}"><div id="g-list"></div>`;
+    app().innerHTML = `<h1>Technical glossary</h1><p><a href="#/terms/def">Practise these definitions</a></p><input id="g-f" class="search" placeholder="Filter by acronym, name or definition…" value="${esc(focus || "")}"><div id="g-list"></div>`;
     const draw = () => {
       const f = $("#g-f").value.toLowerCase();
       const list = C.glossary.filter((g) => !f || [g.acr, g.full, g.fr, g.def].join(" ").toLowerCase().includes(f)).sort((a, b) => a.acr.localeCompare(b.acr));
@@ -208,7 +214,7 @@
   route(/^.*$/, () => { app().innerHTML = `<h1>Page not found</h1><a class="btn" href="#/">Back to study</a>`; });
   window.addEventListener("hashchange", nav);
   window.addEventListener("storage", (e) => { if (e.key && e.key !== "ccna.platform.v1") return; if (X.stale() && location.hash.startsWith("#/session")) { app().innerHTML = `<h1>Progress changed in another tab</h1><p class="lead">This tab stopped so that nothing is overwritten.</p><button class="btn" id="st-go">Continue here</button>`; $("#st-go").onclick = nav; } });
-  document.addEventListener("keydown", (e) => { if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !document.body.classList.contains("focus") && $("#sq").offsetParent) { e.preventDefault(); $("#sq").focus(); return; } C.sprint.key(e); X.key(e); });
+  document.addEventListener("keydown", (e) => { if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !document.body.classList.contains("focus") && $("#sq").offsetParent) { e.preventDefault(); $("#sq").focus(); return; } C.sprint.key(e); C.terms.key(e); X.key(e); });
   window.addEventListener("DOMContentLoaded", () => {
     $("#sform").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#sq").value.trim(); if (v) go("#/search/" + encodeURIComponent(v)); });
     nav();

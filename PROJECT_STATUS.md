@@ -1,6 +1,6 @@
 # CCNA Training Platform — Project Status
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## How to run
 Open `index.html` in a browser (no server, no build, no dependencies). Progress is stored in `localStorage`.
@@ -19,6 +19,7 @@ Open `index.html` in a browser (no server, no build, no dependencies). Progress 
 ## Completed
 - **Phases 1–2**: app shell, router, learn / practice / exam modes, 5 question types (single, multi, matching, ordering, CLI entry), per-option explanations, timer, flag/palette, results with domain breakdown, progress/weakness tracking, syllabus coverage map, global search, glossary (EN/FR), dark/light theme.
 - **Phase 3 content**: 489 hand-written questions, 83 live skills, 14 labs (11 configuration + 3 troubleshooting), 25 notes (19 concept, 6 datacenter), 76 glossary entries.
+- **Term tools** (2026-12-22): *Definitions* (pick the closest of four short definitions) and *Levels* (sort a term into data, segment, packet, frame or bits), at `#/terms`. A new glossary entry needs a short definition in `content/terms.js`; `validate.mjs` checks this. The short definitions and levels were written from general knowledge and not checked against Cisco pages.
 - **Rework of 2026-12-21**: pre-generated drills replaced by 83 live skills with unlimited variants; quick play (adaptive, endless), spaced review, daily challenge, 90-second sprints, skill levels, daily goal and forgiving streak, resume after refresh, new layout for phone and PC, IOS abbreviations accepted in typed commands.
 - **Phase 4 QA (partial)**: validator 0 errors and 0 warnings; every objective of both blueprints covered; fuzz run and real-browser test pass (2026-12-21).
 
@@ -28,8 +29,8 @@ Open `index.html` in a browser (no server, no build, no dependencies). Progress 
 - Exam mode samples by official domain weight; at most 25% of a domain is live. Quick play uses about 30% live questions.
 
 ## Architecture
-- `content/` (data only): `objectives.js`, `glossary.js`, `notes.js`, `labs.js`, `qhelper.js`, `questions/*.js`. Add a file + one `<script>` line in `index.html` to extend.
-- `js/core.js` (util, validated storage, blueprint filter, grading, search), `js/study.js` (review schedule, adaptive choice, readiness), `js/quiz.js` (renderer/feedback), `js/session.js` (all session modes), `js/sprint.js`, `js/app.js` (router/views).
+- `content/` (data only): `objectives.js`, `glossary.js`, `terms.js` (short definitions and term levels), `notes.js`, `labs.js`, `qhelper.js`, `questions/*.js`. Add a file + one `<script>` line in `index.html` to extend.
+- `js/core.js` (util, validated storage, blueprint filter, grading, search), `js/study.js` (review schedule, adaptive choice, readiness), `js/quiz.js` (renderer/feedback), `js/session.js` (all session modes), `js/sprint.js`, `js/terms.js` (quick term tools), `js/app.js` (router/views).
 - `tools/`: `validate.mjs`, `lengths.mjs`, `fuzz.mjs`, `verify.mjs`, `e2e.mjs`, `load.mjs`.
 
 ## Documentation verification (2026-12-20)
